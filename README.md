@@ -88,3 +88,12 @@ adds the company to Outreach. Choose a stage and follow-up date there. Due by
 today includes overdue items and excludes Closed records. Dates use local time.
 No automatic messages or background alerts are sent. Templates rely on your
 notes. Verify claims and review the draft before sharing it.
+
+## Local files
+
+Use the ignored private/ directory for local notes and exports. Never put them in
+public/, where Vite copies files into the deployed site even when Git ignores them.
+Keep runtime secrets in Cloudflare. Never prefix a credential with VITE_.
+Run node scripts/check-private.mjs to inspect the Git index or add --history
+to check reachable versions. For a new clone enable the local check with
+git config --local core.hooksPath .githooks. This pattern check is not exhaustive.

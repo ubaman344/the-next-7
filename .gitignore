@@ -6,3 +6,34 @@ dist/
 .dev.vars*
 *.log
 .DS_Store
+
+# Local credentials and private workspace material
+private/
+secrets/
+*.local
+*.pem
+*.p12
+*.pfx
+*.key
+*.jks
+.npmrc
+.netrc
+credentials*.json
+service-account*.json
+serviceAccount*.json
+*.sqlite*
+*.db
+*.db-*
+the-next-7-backup*.json
+*.tfstate*
+
+# Framework, tool and editor output
+.angular/
+.vite/
+.cache/
+coverage/
+out-tsc/
+*.tsbuildinfo
+.idea/
+.vscode/
+Thumbs.db
