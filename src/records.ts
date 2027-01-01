@@ -5,8 +5,8 @@ export const fields = {
   audience: "Target customer",
   experiment: "Proposed growth experiment",
 };
-export type Notes = Record<keyof typeof fields | "email" | "linkedin", string>;
-export const blank: Notes = { founder:"", source:"", observation:"", audience:"", experiment:"", email:"", linkedin:"" };
+export type Notes = Record<keyof typeof fields | "email" | "linkedin" | "followup", string>;
+export const blank: Notes = { founder:"", source:"", observation:"", audience:"", experiment:"", email:"", linkedin:"", followup:"" };
 export const prefix = "tn7:notes:";
 
 export function readNotes(key: string): Notes {
@@ -55,4 +55,11 @@ export function changedRecord(data:Record<string,unknown>,patch:{stage?:string;d
   const action=patch.stage && patch.stage!==(data.stage||stages[0]) ? "Stage · "+patch.stage :
     patch.due!==undefined && patch.due!==(data.due||"") ? "Follow-up · "+(patch.due||"Cleared") : "";
   return {...data,...patch,events:action?[{at,action},...events].slice(0,30):events};
+}
+
+export function followup(company:string,notes:Notes){
+  const greeting=notes.founder.trim() || company+" team";
+  if(!notes.experiment.trim())return "";
+  return "Hi "+greeting+",\n\nI wanted to follow up on this idea for "+company+": "+notes.experiment.trim()+
+    "\n\nWould a short outline of the test and how to measure it be useful?";
 }

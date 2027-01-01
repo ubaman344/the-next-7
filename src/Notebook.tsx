@@ -2,7 +2,7 @@ import { channels, emailParts } from "./channels";
 import { email, linkedin, proposal } from "./drafts";
 import { PrintReport } from "./PrintReport";
 import { useState } from "react";
-import { blank, fields, prefix, readNotes, type Notes } from "./records";
+import { followup, blank, fields, prefix, readNotes, type Notes } from "./records";
 import type { Company } from "./yc";
 
 export function Notebook({ row,onSaved }: { onSaved?:()=>void; row: Pick<Company, 'id' | 'name' | 'slug'> }) {
@@ -69,6 +69,18 @@ export function Notebook({ row,onSaved }: { onSaved?:()=>void; row: Pick<Company
         }}>Rebuild from notes</button>}
       </details>;
     })}
+    <details>
+      <summary>Follow-up draft</summary>
+      <p>Review the name and prior contact before using this draft. Nothing is sent.</p>
+      <button type="button" disabled={!notes.experiment.trim()} onClick={()=>{
+        if(!notes.followup || confirm("Replace the current follow-up?"))update({...notes,followup:followup(row.name,notes)});
+      }}>Draft from experiment</button>
+      <label>Follow-up message<textarea rows={6} value={notes.followup} onChange={e=>update({...notes,followup:e.target.value})}/></label>
+      <button type="button" disabled={!notes.followup.trim()} onClick={async()=>{
+        try{await navigator.clipboard.writeText(notes.followup);setNotice("Follow-up copied.");}
+        catch{setNotice("Select the text to copy manually.");}
+      }}>Copy follow-up</button>
+    </details>
     <details>
       <summary>30-day proposal</summary>
       {!plan ? <p>Add an observation, target customer and experiment to prepare your proposal.</p> :

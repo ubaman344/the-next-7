@@ -31,3 +31,9 @@ test("changing a due date preserves research and avoids duplicate events",()=>{
   assert.equal(changedRecord(r,{due:"2027-01-02"},"later").events.length,1);
   assert.deepEqual(r.reports,{team:"Jo"});
 });
+import {followup,blank} from "../src/records.ts";
+test("follow-ups require an experiment and exclude other notes",()=>{
+  assert.equal(followup("Demo",blank),"");
+  const text=followup("Demo",{...blank,founder:"Lee",experiment:"Offer a trial",email:"PRIVATE"});
+  assert.ok(text.includes("Lee") && text.includes("Offer a trial") && !text.includes("PRIVATE"));
+});
