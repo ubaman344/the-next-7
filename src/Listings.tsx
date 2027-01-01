@@ -1,3 +1,4 @@
+import { Profile } from "./Profile";
 import { useState } from "react";
 import { profile, type Company } from "./yc";
 import { useDirectory } from "./directory";
@@ -53,7 +54,7 @@ export function Listings({ rows = [], savedOnly = false }: {
               {row.logo && <img loading="lazy" referrerPolicy="no-referrer" alt="" src={row.logo}
                 onError={e => { e.currentTarget.hidden = true; }} />}
             </div>
-            <div className="identity"><h3>{name}</h3><span>{domain}</span></div>
+            <div className="identity"><Profile row={row} /><span>{domain}</span></div>
             <p className="description">{description}</p>
             <p className="metadata">{[industry, city, size ? size + (size === 1 ? " person" : " people") : "", row.period, row.status].filter(Boolean).join("  ·  ")}</p>
             <div className="row-actions">

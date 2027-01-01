@@ -1,0 +1,11 @@
+.company-link { font: inherit; letter-spacing: inherit; padding: 0; background: none; border: 0; min-height: 0; text-align: left; }
+.company-link:hover { text-decoration: underline; }
+.profile { width: min(94vw, 48rem); max-height: 90dvh; padding: clamp(1rem, 3vw, 2rem); color: var(--ink); border: 1px solid var(--line); border-radius: 1rem; overflow-wrap: anywhere; }
+.profile::backdrop { background: rgb(0 38 20 / 42%); }
+.profile header, .profile nav { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.profile header { justify-content: space-between; margin-bottom: 1rem; }
+.profile h2 { margin: 0; }
+.profile dl { background: var(--canvas); padding: 1rem; border-radius: var(--radius); display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem; }
+.profile dt { color: var(--metadata); }
+.profile dd { font-weight: 600; margin: 0; }
+.profile a { color: var(--action); }
