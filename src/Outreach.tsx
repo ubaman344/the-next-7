@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Notebook } from "./Notebook";
-import { inWindow, changedRecord, localDay, workload, dueNow, pipeline, stages } from "./records";
+import { contactChannels, recordContact, type Contact, inWindow, changedRecord, localDay, workload, dueNow, pipeline, stages } from "./records";
 
 export function Outreach() {
   const [windowName,setWindowName]=useState("");
@@ -14,24 +14,25 @@ export function Outreach() {
   },[]);
   const now = new Date();
   const today = localDay(now);
+  const [channel,setChannel]=useState("");
   const [stage,setStage]=useState("");
   const [query, setQuery] = useState("");
   const [error, setError] = useState(false);
   const [entries, setEntries] = useState(() => {
     try { return pipeline(localStorage); } catch { return null; }
   });
-  function change(key: string, patch: {stage?: string; due?: string}) {
+  function change(key: string, patch: {stage?: string; due?: string; contact?:Contact}) {
     try {
       const data = JSON.parse(localStorage.getItem(key) ?? "null");
       if (!data) throw Error("Missing record");
-      localStorage.setItem(key, JSON.stringify(changedRecord(data,patch,new Date().toISOString())));
+      localStorage.setItem(key, JSON.stringify(patch.contact ? recordContact(data,patch.contact,new Date()) : changedRecord(data,patch,new Date().toISOString())));
       setEntries(pipeline(localStorage));
-      setError(false);
-    } catch { setError(true); }
+      setError(false);return true;
+    } catch { setError(true);return false; }
   }
   if (!entries) return <p>Browser storage unavailable.</p>;
   const counts=workload(entries,today);
-  const visible = entries.filter(row => inWindow(row,windowName,today,localDay(now,7)) && (!stage || row.stage===stage) && [row.name,...row.founders].some(name=>name.toLowerCase().includes(query.trim().toLowerCase())));
+  const visible = entries.filter(row => inWindow(row,windowName,today,localDay(now,7)) && (!channel || (row.lastContact?.channel || "Unlogged")===channel) && (!stage || row.stage===stage) && [row.name,...row.founders].some(name=>name.toLowerCase().includes(query.trim().toLowerCase())));
   if(sort==="Company")visible.sort((a,b)=>a.name.localeCompare(b.name));
   if(sort==="Stage")visible.sort((a,b)=>stages.indexOf(a.stage)-stages.indexOf(b.stage));
   const toggle=(label:string)=>setWindowName(windowName===label?"":label);
@@ -47,6 +48,10 @@ export function Outreach() {
       <option value="">All stages</option>
       {stages.map(s=><option key={s}>{s}</option>)}
     </select>
+    <select aria-label="Last contact channel" value={channel} onChange={e=>setChannel(e.target.value)}>
+      <option value="">All channels</option>
+      {[...contactChannels,"Unlogged"].map(c=><option key={c}>{c}</option>)}
+    </select>
     <select aria-label="Sort leads" value={sort} onChange={e=>setSort(e.target.value)}>
       {["Due date","Company","Stage"].map(s=><option key={s}>{s}</option>)}
     </select>
@@ -54,12 +59,13 @@ export function Outreach() {
     <button aria-pressed={windowName==="Due by today"} onClick={()=>toggle("Due by today")}>
       Due by today ({entries.filter(row => dueNow(row,today)).length})
     </button>
-    {(stage || query || windowName || sort!=="Due date") && <button onClick={()=>{setStage("");setQuery("");setWindowName("");setSort("Due date");}}>Clear filters</button>}
+    {(channel || stage || query || windowName || sort!=="Due date") && <button onClick={()=>{setChannel("");setStage("");setQuery("");setWindowName("");setSort("Due date");}}>Clear filters</button>}
     </div><p role="status">Showing {visible.length} of {entries.length}</p>
     {error && <p role="alert">Could not save your change.</p>}
     {!visible.length && <p>{entries.length ? "No matches." : "Open a company in Discover to begin."}</p>}
     {visible.map(row => <article key={row.key}>
-      <div className="lead-name"><h3>{row.name}</h3><small>{row.founders.join(" · ")}</small></div>
+      <div className="lead-name"><h3>{row.name}</h3><small>{row.founders.join(" · ")}</small>
+        {row.lastContact && <p>Last contact · {row.lastContact.channel} · {row.lastContact.date}</p>}</div>
       <select aria-label={"Stage for " + row.name} value={row.stage} onChange={e => change(row.key,{stage:e.target.value})}>
         {stages.map(stage => <option key={stage}>{stage}</option>)}
       </select>
@@ -71,6 +77,22 @@ export function Outreach() {
           onClick={()=>change(row.key,{due:localDay(new Date(),n)})}>{n===1?"Tomorrow":"In "+n+" days"}</button>)}
       </div>}
       {dueNow(row,today) && <strong>{row.due < today ? "Overdue" : "Due today"}</strong>}
+      <details><summary>Log contact</summary>
+        <form className="contact-log" onSubmit={e=>{
+          e.preventDefault();
+          const form=e.currentTarget;
+          const fields=new FormData(form);
+          if(change(row.key,{contact:{channel:String(fields.get("channel")),date:String(fields.get("date")),note:String(fields.get("note"))}})){
+            form.reset();form.closest("details")?.removeAttribute("open");
+          }
+        }}>
+          <p>Record an interaction that already happened. Stage and follow-up date stay unchanged.</p>
+          <label>Channel<select name="channel">{contactChannels.map(c=><option key={c}>{c}</option>)}</select></label>
+          <label>Contact date<input name="date" type="date" required max={today} defaultValue={today}/></label>
+          <label>Conversation notes (optional)<textarea name="note" rows={2} maxLength={500}/></label>
+          <button className="primary" type="submit">Save contact</button>
+        </form>
+      </details>
       {!!row.events.length && <details><summary>Activity ({row.events.length})</summary>
         {row.events.map((event,i)=><p key={i}>{new Date(event.at).toLocaleString()} · {event.action}</p>)}
       </details>}

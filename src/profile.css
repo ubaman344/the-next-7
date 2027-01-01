@@ -66,3 +66,8 @@
 }
 .workload button {text-align:left; display:block; min-width:0;}
 .workload button[aria-pressed=true] {background:var(--action);color:white;}
+.contact-log {display:grid; gap:.75rem; max-width:42rem; margin-top:1rem;}
+.contact-log label {display:grid; gap:.25rem; min-width:0;}
+.contact-log textarea {font:inherit; padding:.7rem; border-radius:.6rem; border:1px solid var(--line); resize:vertical;}
+.contact-log button {justify-self:start;}
+.lead-name p {font-size:.9rem; color:var(--metadata);}

@@ -20,7 +20,7 @@ export function readNotes(key: string): Notes {
 
 export const stages = ["Researching", "Ready", "Contacted", "Replied", "Meeting", "Closed"];
 export function pipeline(storage: Storage) {
-  const entries: {events:{at:string;action:string}[];founders:string[]; key: string; name: string; stage: string; due: string; id: number; slug: string}[] = [];
+  const entries: {lastContact?:Pick<Contact,"channel"|"date">;events:{at:string;action:string}[];founders:string[]; key: string; name: string; stage: string; due: string; id: number; slug: string}[] = [];
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
     if (!key?.startsWith(prefix)) continue;
@@ -29,7 +29,7 @@ export function pipeline(storage: Storage) {
       if (typeof data.name !== "string") continue;
       const founders=[...new Set<string>([data.founder,...(Array.isArray(data.founders)?data.founders.map((p:{name?:string})=>p?.name):[])]
         .filter(n=>typeof n==="string" && n.trim()).map(n=>n.trim()))];
-      entries.push({events:Array.isArray(data.events)?data.events.filter((v:{action?:string;at?:string})=>typeof v?.action==="string" && typeof v.at==="string"):[],founders,key, id: data.id, slug: "yc-" + data.id, due: typeof data.due === "string" ? data.due : "", name: data.name, stage: stages.includes(data.stage) ? data.stage : stages[0]});
+      entries.push({lastContact:contactChannels.includes(data.lastContact?.channel) && typeof data.lastContact?.date==="string" ? data.lastContact : undefined,events:Array.isArray(data.events)?data.events.filter((v:{action?:string;at?:string})=>typeof v?.action==="string" && typeof v.at==="string"):[],founders,key, id: data.id, slug: "yc-" + data.id, due: typeof data.due === "string" ? data.due : "", name: data.name, stage: stages.includes(data.stage) ? data.stage : stages[0]});
     } catch { continue; }
   }
   return entries.sort((a,b) => (a.due || "9999").localeCompare(b.due || "9999"));
@@ -75,4 +75,19 @@ export function inWindow(row:{stage:string;due:string},filter:string,today:strin
     case "Unscheduled":return !row.due;
     default:return dueNow(row,today);
   }
+}
+
+export const contactChannels=["Email","LinkedIn","Call","Meeting","Other"];
+export type Contact={channel:string;date:string;note:string};
+export function recordContact(data:Record<string,unknown>,contact:Contact,now:Date){
+  const {date,channel,note}=contact;
+  const parsed=new Date(date+"T00:00:00Z");
+  if(!contactChannels.includes(channel) || !Number.isFinite(+parsed) ||
+     parsed.toISOString().slice(0,10)!==date || date>localDay(now) || note.length>500)
+    throw Error("Invalid contact");
+  const events=Array.isArray(data.events)?data.events:[];
+  const action=[channel,date,note.trim()].filter(Boolean).join(" · ");
+  const last=data.lastContact as Contact|undefined;
+  return {...data,lastContact:last && last.date>date ? last : {channel,date},
+    events:[{at:now.toISOString(),action},...events].slice(0,30)};
 }

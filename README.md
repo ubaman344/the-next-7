@@ -124,3 +124,7 @@ To reuse notes, load the observation, buyer and experiment from the proposal for
 Search reviewed founder names or company names and filter by stage and follow-up date. Totals cover all open companies regardless of filters. Dates follow the browser calendar. Quick dates replace the current due date. The latest 30 stage and schedule changes per company stay in browser storage. A date does not trigger a notification or delivery.
 
 Under Notes and drafts, add a proposed experiment to prepare an editable follow-up locally. Review before copying. Drafts and follow-ups are per company and do not sync between devices.
+
+Select a workload count to narrow the list. Next 7 days starts tomorrow. Sort by due date, company or stage. Clear date removes a scheduled follow-up. Counts use local dates and refresh automatically.
+
+Log contact records an interaction locally. Contact dates cannot be in the future. The channel filter uses the most recent contact date, with the latest entry winning ties. Activity displays the time logged and the contact date. The 30 most recent activity entries share space with schedule and stage changes. No messages are sent.

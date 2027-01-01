@@ -44,3 +44,15 @@ test("next week excludes today and closed records, includes day seven",()=>{
   assert.ok(!matches("2027-01-02","Closed") && matches("","Ready","Unscheduled"));
   assert.ok(matches("2027-01-01","Ready","Due today") && !matches("","Ready","Overdue"));
 });
+import {recordContact} from "../src/records.ts";
+test("backdating preserves latest contact, stage and due date",()=>{
+  const now=new Date(2027,0,5);
+  const current=recordContact({stage:"Ready",due:"2027-01-09"},{channel:"Email",date:"2027-01-04",note:"Sent demo"},now);
+  const older=recordContact(current,{channel:"Call",date:"2027-01-03",note:"Intro"},now);
+  assert.equal(older.lastContact.channel,"Email");
+  assert.equal(older.stage,"Ready");assert.equal(older.due,"2027-01-09");
+  assert.equal(older.events.length,2);
+});
+test("reject invalid and future contacts",()=>{
+  for(const date of ["2027-02-29","2028-01-01",""])assert.throws(()=>recordContact({},{channel:"Email",date,note:""},new Date(2027,4,1)));
+});
