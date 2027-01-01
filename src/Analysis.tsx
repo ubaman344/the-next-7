@@ -28,6 +28,11 @@ export function Analysis({ row }: { row: Company }) {
     try { return JSON.parse(localStorage.getItem(key)||"{}").reportInputs || {}; }
     catch { return {}; }
   });
+  type Revision={text:string;date:string};
+  const [versions,setVersions]=useState<Revision[]>(()=>{
+    try{return JSON.parse(localStorage.getItem(key)||"{}").proposalVersions||[];}
+    catch{return [];}
+  });
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
   const [evidence,setEvidence] = useState("");
@@ -55,7 +60,10 @@ export function Analysis({ row }: { row: Company }) {
       const updated = {...reports,[task]:result};
       setReports(updated);
       const current = JSON.parse(localStorage.getItem(key) || "{}");
-      localStorage.setItem(key,JSON.stringify({...current,id:row.id,name:row.name,reports:updated,reportInputs:inputs}));
+      const archive=task==="proposal" && reports.proposal ?
+        [{text:reports.proposal,date:new Date().toISOString()},...versions].slice(0,5) : versions;
+      setVersions(archive);
+      localStorage.setItem(key,JSON.stringify({...current,id:row.id,name:row.name,reports:updated,reportInputs:inputs,proposalVersions:archive}));
     } catch(e) { setError(e instanceof Error ? e.message : "Unable to complete this request."); }
     finally { setBusy(false); }
   }
@@ -133,7 +141,7 @@ export function Analysis({ row }: { row: Company }) {
     </details>}
     {reports[task] !== undefined && (task==="proposal" ?
       <label className="evidence">Edit proposal
-        <textarea rows={14} value={reports[task]} onChange={e=>{
+        <textarea disabled={busy} rows={14} value={reports[task]} onChange={e=>{
           const next = {...reports,proposal:e.target.value};
           setReports(next);
           try {
@@ -153,5 +161,13 @@ export function Analysis({ row }: { row: Company }) {
       <small> Add a separate public observation before generating.</small>
     </details>}
     {reports[task] && <PrintReport title={row.name + " · " + ({team:"YC founder lookup",competitors:"Competitor comparison",site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
+    {task==="proposal" && versions.length>0 && <details>
+      <summary>Previous proposals · {versions.length} of 5 kept on this device</summary>
+      {versions.map(v=><details key={v.date}>
+        <summary>{new Date(v.date).toLocaleString()} · {v.text.slice(0,45)}</summary>
+        <p className="report">{v.text}</p>
+        <PrintReport title={row.name+" · Previous proposal"} text={v.text}/>
+      </details>)}
+    </details>}
     <ResearchPack row={row} reports={reports} history={history}/></section>;
 }
