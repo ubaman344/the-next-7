@@ -38,3 +38,8 @@
 .pick,.pick-tools { display:flex; align-items:center; gap:.6rem; margin-top:.75rem; flex-wrap:wrap; color:var(--metadata); }
 .pick input { accent-color:var(--action); width:1rem; height:1rem; margin:0; }
 .pick { font-size:.9rem; cursor:pointer; }
+.comparison > * { max-width:80ch; }
+.comparison h4 { margin:1.2rem 0 .5rem; padding-top:1rem; border-top:1px solid var(--line); font-size:1.12rem; }
+.comparison p { margin-top:.45rem; }
+.comparison small { color:var(--metadata); }
+.selection > small { display:block; margin-top:.4rem; color:var(--muted); }
