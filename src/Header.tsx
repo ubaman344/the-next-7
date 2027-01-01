@@ -1,4 +1,5 @@
 import "./header.css";
+import { Account } from "./Account";
 
 export const pages = {
   home: "Home",
@@ -23,7 +24,7 @@ export function Header({ current }: { current: Page }) {
           </a>
         ))}
       </nav>
-      <span className="avatar" role="img" aria-label="Aman">AM</span>
+      <Account />
     </header>
   );
 }

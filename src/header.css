@@ -57,3 +57,7 @@
   .site-header nav { margin-left: 0; }
   .site-header .brand { justify-self: start; }
 }
+.account { margin-left: auto; }
+.account .avatar { min-height: 0; padding: 0; border: none; }
+.account .sync { display: flex; gap: .65rem; flex-wrap: wrap; margin-block: 1rem; }
+.account form { margin-top: 1rem; }
