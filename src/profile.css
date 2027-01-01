@@ -37,3 +37,5 @@
 .peer-row { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem .8rem; padding:.6rem 0; border-bottom:1px solid #16533822; overflow-wrap:anywhere; }
 .peer-row a { margin-left:auto; font-size:.85rem; }
 .peer-row input { accent-color:#146438; width:auto; }
+.proposal-fields { flex-basis:100%; min-width:0; }
+.proposal-fields input { width:100%; padding:.65rem; border:1px solid var(--line); border-radius:.5rem; font:inherit; }

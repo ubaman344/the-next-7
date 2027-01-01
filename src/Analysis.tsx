@@ -38,8 +38,10 @@ export function Analysis({ row }: { row: Company }) {
   const [experiment,setExperiment]=useState("");
   const [plan,setPlan]=useState({"Target buyer":"","Activation goal":"","My skills and channels":"","Time and budget":""});
   const constraints=Object.entries(plan).filter(([,v])=>v.trim()).map(([k,v])=>k+": "+v).join("\n");
+  const [sender,setSender]=useState("Aman");
+  const [proof,setProof]=useState("");
   const payload=task==="gtm" ? [constraints,evidence].filter(Boolean).join("\n") : task==="proposal" ?
-    [evidence,recipient && "Reviewed recipient evidence:\n"+recipient,experiment.trim() && "Proposed experiment (hypothesis only): "+experiment].filter(Boolean).join("\n") : evidence;
+    [evidence,"Sender: "+(sender.trim()||"Unsigned"),proof.trim() && "Sender experience: "+proof,constraints,recipient && "Reviewed recipient evidence:\n"+recipient,experiment.trim() && "Proposed experiment (hypothesis only): "+experiment].filter(Boolean).join("\n") : evidence;
   async function run() {
     if (reports[task] && !confirm("Replace the current report, including any edits?")) return;
     setBusy(true); setError("");
@@ -83,7 +85,15 @@ export function Analysis({ row }: { row: Company }) {
         <option value="brief">Market brief</option>
       </select>
       {task==="competitors" && <p>{selected.length ? "Comparing with "+selected.map(p=>p.name).join(", ") : "Choose companies under Potential competitors above."}</p>}
-      {task==="gtm" && <div>
+      {task==="proposal" && <div className="proposal-fields">
+        <label className="evidence">Your name
+          <input maxLength={80} disabled={busy} value={sender} onChange={e=>setSender(e.target.value)}/>
+        </label>
+        <label className="evidence">Relevant work you can substantiate (optional)
+          <textarea rows={2} maxLength={400} disabled={busy} value={proof} onChange={e=>setProof(e.target.value)}/>
+        </label>
+      </div>}
+      {(task==="gtm" || task==="proposal") && <div className="proposal-fields">
         <strong>Growth experiment preferences</strong>
         {Object.entries(plan).map(([label,value])=><label key={label} className="evidence">{label}
           <textarea rows={1} maxLength={140} disabled={busy} value={value}
@@ -107,6 +117,11 @@ export function Analysis({ row }: { row: Company }) {
         <textarea maxLength={4000} rows={3} disabled={busy} value={evidence} onChange={e=>setEvidence(e.target.value)} />
         <small>Gemini receives directory facts, this text and any active report preferences. Use public information only.</small>
       </label>}
+      {task==="proposal" && <details className="proposal-fields">
+        <summary>Review proposal inputs · {payload.length}/4000</summary>
+        <p className="report">{payload}</p>
+        <small>Company directory facts are also included.</small>
+      </details>}
       {payload.length>4000 && <p role="alert">Shorten inputs by {payload.length-4000} characters.</p>}
       <button className="primary" disabled={busy || payload.length>4000 || (task==="competitors" && !selected.length) || ((task==="founder" || task==="proposal") && !evidence.trim())} onClick={run}>
         {busy ? "Preparing…" : reports[task] ? "Regenerate with Gemini" : "Generate with Gemini"}
