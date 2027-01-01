@@ -73,3 +73,7 @@
 .lead-name p {font-size:.9rem; color:var(--metadata);}
 .contact-summary {margin-top:.35rem; font-size:.9rem; color:var(--heading);}
 .contact-log input,.contact-log select {min-width:0; width:100%;}
+.saved-views {margin:1rem 0; overflow-wrap:anywhere;}
+.saved-views summary {font-weight:600; margin-bottom:.5rem;}
+.saved-views > div {display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.5rem;}
+.saved-views button {max-width:100%; overflow-wrap:anywhere; white-space:normal;}

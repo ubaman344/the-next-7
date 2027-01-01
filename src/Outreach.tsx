@@ -1,10 +1,14 @@
 import { useState, useEffect } from "react";
+import { readViews, putView, removeView, viewKey, type Views, type Filters } from "./views";
 import { Notebook } from "./Notebook";
 import { matchesLead, leadCsv, outcomes, contactChannels, recordContact, type Contact, inWindow, changedRecord, localDay, workload, dueNow, pipeline, stages } from "./records";
 
 export function Outreach() {
-  const [windowName,setWindowName]=useState("");
-  const [sort,setSort]=useState("Due date");
+  const [views,setViews]=useState(readViews);
+  const initial=views.items.find(v=>v.name===views.preferred)?.filters;
+  const [viewError,setViewError]=useState("");
+  const [windowName,setWindowName]=useState(initial?.windowName ?? "");
+  const [sort,setSort]=useState(initial?.sort ?? "Due date");
   const [,refresh]=useState("");
   useEffect(()=>{
     const tick=()=>refresh(localDay(new Date()));
@@ -14,11 +18,11 @@ export function Outreach() {
   },[]);
   const now = new Date();
   const today = localDay(now);
-  const [outcome,setOutcome]=useState("");
-  const [missing,setMissing]=useState(false);
-  const [channel,setChannel]=useState("");
-  const [stage,setStage]=useState("");
-  const [query, setQuery] = useState("");
+  const [outcome,setOutcome]=useState(initial?.outcome ?? "");
+  const [missing,setMissing]=useState(initial?.missing ?? false);
+  const [channel,setChannel]=useState(initial?.channel ?? "");
+  const [stage,setStage]=useState(initial?.stage ?? "");
+  const [query, setQuery] = useState(initial?.query ?? "");
   const [error, setError] = useState(false);
   const [entries, setEntries] = useState(() => {
     try { return pipeline(localStorage); } catch { return null; }
@@ -33,6 +37,20 @@ export function Outreach() {
     } catch { setError(true);return false; }
   }
   if (!entries) return <p>Browser storage unavailable.</p>;
+  const filters={windowName,sort,outcome,missing,channel,stage,query};
+  function applyView(f:Filters){
+    setWindowName(f.windowName);setSort(f.sort);setOutcome(f.outcome);setMissing(f.missing);
+    setChannel(f.channel);setStage(f.stage);setQuery(f.query);
+  }
+  function persist(next:Views){
+    try{localStorage.setItem(viewKey,JSON.stringify(next));setViews(next);setViewError("");}
+    catch{setViewError("Unable to save views in this browser.");}
+  }
+  function nameView(original="",values=filters){
+    const name=prompt(original?"Rename view":"Save filters and search on this device as",original);
+    if(name===null)return;
+    try{persist(putView(views,name,values,original));}catch(e){setViewError((e as Error).message);}
+  }
   const counts=workload(entries,today);
   const visible = entries.filter(row => inWindow(row,windowName,today,localDay(now,7)) && (!channel || (row.lastContact?.channel || "Unlogged")===channel) && (!stage || row.stage===stage) && matchesLead(row,query,outcome,missing));
   if(sort==="Company")visible.sort((a,b)=>a.name.localeCompare(b.name));
@@ -52,6 +70,17 @@ export function Outreach() {
       {Object.entries({"Open":counts.open,"Overdue":counts.late,"Due today":counts.today,"Unscheduled":counts.unscheduled}).map(([label,count])=>
         <button key={label} aria-pressed={windowName===label} onClick={()=>toggle(label)}><strong>{count}</strong> {label}</button>)}
     </div>
+    <details className="saved-views">
+      <summary>Saved views ({views.items.length})</summary>
+      <button onClick={()=>nameView()}>Save current filters</button>
+      {viewError && <p role="alert">{viewError}</p>}
+      {views.items.map(v=><div key={v.name}>
+        <button className="primary" onClick={()=>applyView(v.filters)}>{v.name}</button>
+        <button onClick={()=>nameView(v.name,v.filters)}>Rename</button>
+        <button onClick={()=>persist({...views,preferred:views.preferred===v.name?"":v.name})}>{views.preferred===v.name?"Remove default":"Make default"}</button>
+        <button onClick={()=>{if(confirm("Remove saved view "+v.name+"?"))persist(removeView(views,v.name));}}>Delete view</button>
+      </div>)}
+    </details>
     <div className="lead-tools"><input type="search" placeholder="Search companies, people or actions" aria-label="Search companies, people or actions" value={query} onChange={e => setQuery(e.target.value)} />
     <select aria-label="Filter by outreach stage" value={stage} onChange={e=>setStage(e.target.value)}>
       <option value="">All stages</option>
