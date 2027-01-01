@@ -5,7 +5,7 @@ import { useState } from "react";
 import { blank, fields, prefix, readNotes, type Notes } from "./records";
 import type { Company } from "./yc";
 
-export function Notebook({ row }: { row: Pick<Company, 'id' | 'name' | 'slug'> }) {
+export function Notebook({ row,onSaved }: { onSaved?:()=>void; row: Pick<Company, 'id' | 'name' | 'slug'> }) {
   const key = prefix + row.id;
   const [notes, setNotes] = useState(() => {
     try { return readNotes(key); } catch { return blank; }
@@ -15,7 +15,7 @@ export function Notebook({ row }: { row: Pick<Company, 'id' | 'name' | 'slug'> }
     setNotes(next);
     try {
       localStorage.setItem(key, JSON.stringify({...JSON.parse(localStorage.getItem(key) ?? "{}"), ...next, name: row.name, id: row.id}));
-      setNotice("Saved in this browser.");
+      onSaved?.();setNotice("Saved in this browser.");
     } catch {
       setNotice("Could not save. Copy your notes before closing.");
     }
