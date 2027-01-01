@@ -41,7 +41,8 @@
 }
 .research-bar button:enabled:hover { background: var(--action); color: white; }
 .research-bar :focus-visible { outline-color: var(--action); }
-.research [role="status"]:not(:empty) {
+.research > p[role="status"]:not(:empty) {
+  color: white;
   margin-top: .5rem;
   padding: .5rem .75rem;
   border-radius: .5rem;

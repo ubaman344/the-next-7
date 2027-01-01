@@ -13,3 +13,11 @@
 .hero:has(.selection) .mountain { height: min(18rem, 100%); }
 .hero:has(.selection)::after { top: 7rem; }
 .close-preview { margin-top: .5rem; color: var(--action); }
+.selection .report:not(:empty) {
+  color: var(--heading);
+  background: var(--canvas);
+  padding: clamp(1rem, 2vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-block: 1rem;
+}
