@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { prefix } from "./records";
-import type { Company } from "./yc";
+import { profile, type Company } from "./yc";
 
 const labels = {name:"Name",role:"Role",source:"Public source URL",bio:"Public work history or interview excerpt",date:"Checked on"};
 import { founderEvidence, type Founder } from "./founderEvidence";
@@ -33,10 +33,16 @@ export function Founders({row, useEvidence}:{row:Company; useEvidence:(text:stri
           <input type={field==="date"?"date":field==="source"?"url":"text"} maxLength={400} value={person[field]} onChange={e=>change(e.target.value)}/>}
         </label>;
       })}
+      <button type="button" onClick={()=>{
+        try {const text=founderEvidence([person]);setError("");useEvidence(text);}
+        catch(e){setError((e as Error).message);}
+      }}>Brief this founder</button>
       <button onClick={()=>{if(confirm("Remove this founder record?"))save(people.filter((_,i)=>i!==index));}}>Remove</button>
     </fieldset>)}
     {error && <p role="alert">{error}</p>}
     <button onClick={()=>save([...people,{...empty,date:new Date().toISOString().slice(0,10)}])}>Add founder</button>
+    <button type="button" onClick={()=>save([...people,{...empty,source:profile(row),date:new Date().toISOString().slice(0,10)}])}>Add from YC source</button>
+    <a href={profile(row)} target="_blank" rel="noreferrer">Check YC listing ↗</a>
     {people.length>0 && <button onClick={()=>{
       try {const text=founderEvidence(people);setError("");useEvidence(text);}
       catch(e){setError((e as Error).message);}
