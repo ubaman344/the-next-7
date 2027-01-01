@@ -25,3 +25,11 @@ test("GTM request includes experiment criteria and limits public context",async(
   assert.equal(JSON.parse(payload.contents[0].parts[0].text).evidence.length,4000);
 });
 test("no proposal without evidence",async()=>assert.equal((await analyze(request("proposal"),env)).status,400));
+test("batch comparison caps selections and excludes internal fields",async()=>{
+  const batch=n=>new Request("https://example.org",{method:"POST",body:JSON.stringify({task:"compare",company:{name:"A"},selection:Array(n).fill({name:"A",notes:"private"})})});
+  assert.equal((await analyze(batch(6),env)).status,400);
+  let body;
+  await analyze(batch(5),env,async(url,init)=>{body=init.body;return Response.json({});});
+  assert.equal(JSON.parse(JSON.parse(body).contents[0].parts[0].text).length,5);
+  assert.ok(!body.includes("private"));
+});

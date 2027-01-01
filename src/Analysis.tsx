@@ -2,10 +2,10 @@ import { useState } from "react";
 import type { Company } from "./yc";
 import { prefix } from "./records";
 
-export async function analyze(row: Company, task: string, evidence = "") {
+export async function analyze(row: Company, task: string, evidence = "", selection?: Company[]) {
   const res = await fetch("/api/analyze", {
     method:"POST", headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({company:row,task,evidence}),
+    body:JSON.stringify({company:row,task,evidence,selection}),
   });
   if (res.status === 401) throw Error("Reload to sign in again.");
   const data = await res.json().catch(() => null);

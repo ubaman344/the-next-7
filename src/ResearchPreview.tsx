@@ -1,3 +1,4 @@
+import { BatchReport } from "./BatchReport";
 import { selectRange } from "./request";
 import { profile, type Company } from "./yc";
 import "./preview.css";
@@ -10,7 +11,7 @@ export function ResearchPreview({ rows, start = 1, end = 5 }: {
     <section className="selection" aria-label="Research selection" aria-live="polite">
       <strong>{selected.length ? selected.length + " of " + (end - start + 1) + " requested startups" :
         "No companies match this request."}</strong>
-      <p className="metadata">YC OSS · Unofficial public listings. No AI research has run.</p>
+      <p className="metadata">YC OSS · Unofficial public listings. Review the selection before requesting AI analysis.</p>
       {selected.length > 0 && <ol start={start}>
         {selected.map(row => (
           <li key={row.id}>
@@ -22,6 +23,7 @@ export function ResearchPreview({ rows, start = 1, end = 5 }: {
           </li>
         ))}
       </ol>}
+      {selected.length > 0 && <BatchReport key={selected.slice(0,5).map(s=>s.id).join(",")} rows={selected.slice(0,5)} />}
     </section>
   );
 }
