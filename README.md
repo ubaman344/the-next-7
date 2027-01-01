@@ -118,3 +118,9 @@ Each generation uses the existing AI quota. Use public information only. Local r
 Founder lookup cards are suggestions. Verify the name and role on YC before saving. Search links open Google with the founder and company names. Suggested questions are excluded from saved founder evidence. Editing or deleting a selected source clears its proposal recipient.
 
 To reuse notes, load the observation, buyer and experiment from the proposal form. To transfer a generated email and LinkedIn note, choose Preview saved AI drafts under Research notes and review both before applying. Keep EMAIL: and LINKEDIN: as standalone headings for separate copying. No automatic sending.
+
+### Outreach dashboard
+
+Search reviewed founder names or company names and filter by stage and follow-up date. Totals cover all open companies regardless of filters. Dates follow the browser calendar. Quick dates replace the current due date. The latest 30 stage and schedule changes per company stay in browser storage. A date does not trigger a notification or delivery.
+
+Under Notes and drafts, add a proposed experiment to prepare an editable follow-up locally. Review before copying. Drafts and follow-ups are per company and do not sync between devices.

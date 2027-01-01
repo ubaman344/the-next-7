@@ -31,7 +31,7 @@ export function Outreach() {
       {[[counts.open,"Open"],[counts.late,"Overdue"],[counts.today,"Due today"],[counts.unscheduled,"Unscheduled"]].map(([count,label])=>
         <div key={label}><strong>{count}</strong> {label}</div>)}
     </div>
-    <input type="search" placeholder="Find company or founder" aria-label="Find company or founder" value={query} onChange={e => setQuery(e.target.value)} />
+    <div className="lead-tools"><input type="search" placeholder="Find company or founder" aria-label="Find company or founder" value={query} onChange={e => setQuery(e.target.value)} />
     <select aria-label="Filter by outreach stage" value={stage} onChange={e=>setStage(e.target.value)}>
       <option value="">All stages</option>
       {stages.map(s=><option key={s}>{s}</option>)}
@@ -40,7 +40,7 @@ export function Outreach() {
       Due by today ({entries.filter(row => dueNow(row,today)).length})
     </button>
     {(stage || query || onlyDue) && <button onClick={()=>{setStage("");setQuery("");setOnlyDue(false);}}>Clear filters</button>}
-    <p role="status">Showing {visible.length} of {entries.length}</p>
+    </div><p role="status">Showing {visible.length} of {entries.length}</p>
     {error && <p role="alert">Could not save your change.</p>}
     {!visible.length && <p>{entries.length ? "No matches." : "Open a company in Discover to begin."}</p>}
     {visible.map(row => <article key={row.key}>
