@@ -30,13 +30,13 @@
 
 * { box-sizing: border-box; }
 body, h1, h2, h3, p { margin: 0; }
-main { max-width: 80rem; margin: auto; padding: var(--gutter); }
+main { max-width: 80rem; margin: auto; padding: 2rem var(--gutter); }
 .brand, h3 { font: 800 clamp(1.4rem, 3.55vw, 2.375rem)/1.2 var(--sans); letter-spacing: -.02em; }
 .hero {
   background: var(--hero);
   color: var(--surface);
   border-radius: 1.25rem;
-  margin-block: 2rem;
+  margin: 0 calc(var(--gutter) * -.55) 2rem;
   padding: clamp(1.5rem, 4vw, 3rem);
 }
 .eyebrow {
