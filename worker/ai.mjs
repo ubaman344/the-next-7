@@ -1,5 +1,6 @@
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
 const tasks = {
+  gtm:"Develop three distinct acquisition experiments. For each, give a specific audience, trigger, channel, message, activation metric, effort and stop condition. Rank by evidence and effort. Explain which one to run first, clearly separating proposed thresholds from known metrics. Avoid claims about their existing marketing unless evidenced.",
   founder:"Extract founder names, roles, experience, and evidence for each claim only from supplied excerpts. Distinguish facts from questions. Do not infer personal details or invent profiles. State what is missing. Suggest two respectful business questions.",
   brief:"Write a compact market brief. Separate provided facts, likely customer and buyer hypotheses, distribution opportunities, and three questions to validate. Never guess revenue, traction, funding or founders."
 };

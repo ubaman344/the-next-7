@@ -17,3 +17,10 @@ test("configuration, task and quota errors",async()=>{
   assert.equal((await analyze(request(),env,async()=>new Response(null,{status:429}))).status,429);
 });
 test("founder brief requires evidence",async()=>assert.equal((await analyze(request("founder"),env)).status,400));
+test("GTM request includes experiment criteria and limits public context",async()=>{
+  const req = new Request("https://example.org",{method:"POST",body:JSON.stringify({task:"gtm",company:{name:"Example"},evidence:"x".repeat(4010)})});
+  let payload;
+  await analyze(req,env,async(url,init)=>{payload=JSON.parse(init.body);return Response.json({});});
+  assert.match(payload.systemInstruction.parts[0].text,/stop condition/);
+  assert.equal(JSON.parse(payload.contents[0].parts[0].text).evidence.length,4000);
+});
