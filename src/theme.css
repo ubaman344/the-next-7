@@ -28,6 +28,11 @@
   font-synthesis: none;
 }
 
+/* Compact desktop scale, keeping the default type size on phones and tablets. */
+@media (min-width: 64rem) {
+  :root { font-size: 87.5%; }
+}
+
 * { box-sizing: border-box; }
 body, h1, h2, h3, p { margin: 0; }
 main { max-width: 80rem; margin: auto; padding: .75rem var(--gutter) 2rem; }

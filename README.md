@@ -39,3 +39,16 @@ company website and belong to their respective owners.
 | [Ashr](https://ashr.io) | [YC](https://www.ycombinator.com/companies/ashr) |
 | [Cofia](https://cofia.ai) | [YC](https://www.ycombinator.com/companies/cofia) |
 | [Aemon](https://aemon.ai) | [YC](https://www.ycombinator.com/companies/aemon) |
+
+## Cloudflare Pages
+
+Connect the GitHub repository to a Pages project using the main production branch.
+Leave the root directory at the repository root and the framework preset at None.
+Use `npm run build` as the build command and `dist` as the output directory.
+The build reads the Node version from `.node-version`. No API keys are required.
+Check the deployment log and production URL after pushing to main.
+
+This static build is public by default. The AM avatar is decorative and provides
+no authentication. Only sample records are included. Browser bookmarks do not
+move from localhost to the deployed site. Keep personal research and secrets out
+of the repository and client bundle.
