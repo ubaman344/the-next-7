@@ -1,0 +1,15 @@
+.selection {
+  margin-top: .75rem;
+  padding: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.selection ol { margin: .75rem 0 0; padding-left: 1.5rem; }
+.selection li { border-top: 1px solid var(--line); padding: .6rem 0; }
+.selection a { display: inline-block; margin: .4rem 1rem 0 0; color: var(--action); }
+.selection :focus-visible { outline-color: var(--action); }
+.hero:has(.selection) .mountain { height: min(18rem, 100%); }
+.hero:has(.selection)::after { top: 7rem; }
+.close-preview { margin-top: .5rem; color: var(--action); }

@@ -1,16 +1,20 @@
+import { ResearchPreview } from "./ResearchPreview";
+import { parseRequest } from "./request";
+import { startups } from "./startups";
 import { useState } from "react";
 import "./research.css";
 
 const example = "Research the first 5 startups from YC Winter 2026";
 
 export function ResearchBar() {
-  const [message, setMessage] = useState("");
+  const [request, setRequest] = useState<ReturnType<typeof parseRequest>>();
 
   return (
     <form className="research" role="search" aria-label="Startup research"
       onSubmit={(event) => {
         event.preventDefault();
-        setMessage("AI research is not connected yet. Your prompt stays on this page.");
+        const prompt = new FormData(event.currentTarget).get("prompt");
+        setRequest(parseRequest(String(prompt)));
       }}>
       <div className="research-bar">
         <svg className="sparkle" viewBox="0 0 36 36" fill="none" aria-hidden="true">
@@ -18,7 +22,7 @@ export function ResearchBar() {
             stroke="currentColor" strokeWidth="3" />
         </svg>
         <textarea aria-label="Research prompt" name="prompt" defaultValue={example}
-          rows={1} required onChange={() => setMessage("")}
+          rows={1} required onChange={() => setRequest(undefined)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
@@ -32,7 +36,12 @@ export function ResearchBar() {
           </svg>
         </button>
       </div>
-      <p role="status">{message}</p>
+      <p role="status">{request === null && "Try “Research the first 5 startups from YC Winter 2026” or “Show 2–4 companies from YC Winter 2026”. Free-form AI research is not connected yet."}</p>
+      {request && <>
+        <ResearchPreview rows={startups.filter(row => row.period === request.period)}
+          start={request.start} end={request.end} />
+        <button type="button" className="close-preview" onClick={() => setRequest(undefined)}>Close preview</button>
+      </>}
     </form>
   );
 }

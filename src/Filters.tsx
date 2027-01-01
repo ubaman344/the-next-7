@@ -1,3 +1,4 @@
+import { ResearchPreview } from "./ResearchPreview";
 import { Listings } from "./Listings";
 import { matchingStartups } from "./startups";
 import { useState } from "react";
@@ -74,7 +75,7 @@ export function Filters({ investor }: { investor: string }) {
       <div id="draft" hidden={!preview}>
         <strong>Research preview</strong>
         <p>{prompt}</p>
-        <p className="metadata">Startup data and AI research are not connected yet.</p>
+        {preview && <ResearchPreview rows={rows} />}
       </div>
       <Listings key={JSON.stringify([period, industry, location, team, status])} rows={rows} />
     </section>
