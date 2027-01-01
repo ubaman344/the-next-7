@@ -1,3 +1,4 @@
+import { ResearchBar } from "./ResearchBar";
 import { Mountain } from "./Mountain";
 import { useEffect, useState } from "react";
 import { greetingAt } from "./greeting";
@@ -27,6 +28,7 @@ export function Greeting() {
       <Mountain />
       <time className="eyebrow" dateTime={now.toISOString()}>{label}</time>
       <h1>Good {period},<br />Aman.</h1>
+      <ResearchBar />
     </section>
   );
 }
