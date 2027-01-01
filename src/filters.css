@@ -1,12 +1,12 @@
 .startup-filters {
-  margin: clamp(1.25rem, 3.4vw, 2.25rem) -.75rem 0;
+  margin: 1.125rem -.75rem 0;
 }
 .startup-filters .toolbar {
   display: grid;
-  grid-template-columns: 21% 22.5% 1fr 21.5%;
-  gap: 2.25%;
-  padding: 1.2rem 1.5rem;
-  font-size: clamp(1rem, 2.1vw, 1.375rem);
+  grid-template-columns: minmax(10rem, 12rem) minmax(11rem, 13rem) 1fr minmax(10rem, 12rem);
+  gap: 1rem;
+  padding: .75rem 1rem;
+  font-size: 1rem;
 }
 .startup-filters select {
   appearance: none;
@@ -17,7 +17,7 @@
   background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M1 1l9 9 9-9' fill='none' stroke='%23111111' stroke-width='2'/%3E%3C/svg%3E") right .8em center / .85em auto no-repeat;
 }
 .startup-filters .toolbar select {
-  min-height: 2.45em;
+  min-height: 44px;
   padding-block: .36em;
   letter-spacing: -.025em;
 }

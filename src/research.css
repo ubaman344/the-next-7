@@ -1,18 +1,18 @@
 .research {
-  margin: clamp(1.5rem, 4.75vw, 3.125rem) -.5rem 0;
+  margin: clamp(1.5rem, 3vw, 2rem) -.5rem 0;
 }
 .research-bar {
   display: flex;
   align-items: center;
   background: var(--surface);
   border-radius: 1rem;
-  padding: .75rem 1.25rem .75rem 1.5rem;
-  gap: 1.25rem;
+  padding: .5rem .75rem .5rem 1.125rem;
+  gap: 1rem;
   color: var(--ink);
 }
 .sparkle {
   flex: none;
-  width: 2.25rem;
+  width: 1.625rem;
   color: #16842a;
 }
 .research-bar textarea {
@@ -23,17 +23,18 @@
   resize: none;
   border: 0;
   border-left: 2px solid #d9dad9;
-  padding: 0 0 0 1.5rem;
+  padding: 0 0 0 1rem;
   color: inherit;
   background: transparent;
-  font: 450 clamp(1rem, 2.45vw, 1.625rem)/1.4 var(--sans);
+  font: 450 clamp(1rem, 2vw, 1.125rem)/1.4 var(--sans);
   letter-spacing: -.025em;
 }
 .research-bar button {
   display: grid;
   place-items: center;
   padding: 0;
-  width: 3.25rem;
+  width: 2.75rem;
+  min-height: 44px;
   border: none;
   color: white;
   background: linear-gradient(110deg, #239c29, #14841a);
@@ -56,7 +57,4 @@
   @media (max-width: 40rem) {
     .research-bar textarea { height: 3lh; }
   }
-}
-@media (min-width: 65rem) {
-  .research { margin-right: -1.5rem; }
 }
