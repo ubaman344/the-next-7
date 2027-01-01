@@ -1,12 +1,28 @@
+const terms: Record<string,string> = {
+  w:"Winter", winter:"Winter", s:"Summer", summer:"Summer",
+  x:"Spring", spring:"Spring", f:"Fall", fall:"Fall",
+};
+
 export function parseRequest(input: string) {
-  const text = input.trim().replace(/\s+/g, " ");
-  const match = /^(?:please )?(?:research|show|find|select) (?:the )?(?:first (\d+)|(\d+)\s*(?:-|–|to)\s*(\d+)) (?:startups|companies) (?:from|in) (?:yc|y combinator) (winter|spring|summer|fall) (\d{4})[.!?]?$/i.exec(text);
+  const text = input.trim().toLowerCase().replace(/\s+/g," ")
+    .replace(/[.!?]$/, "").replace(/^(?:please )?(?:research|show|find|select|compare) (?:the )?/, "")
+    .replace("y combinator", "yc");
+  const batch = /\byc\s*(winter|spring|summer|fall|w|s|x|f)\s*(20\d\d|\d\d)\b/.exec(text);
+  if (!batch) return null;
+  const year = batch[2].length === 2 ? "20" + batch[2] : batch[2];
+  const period = terms[batch[1]] + " " + year;
+  const rest = batch.index === 0
+    ? text.slice(batch[0].length).replace(/^[ ,:]+/, "")
+    : text.endsWith(batch[0]) ? text.slice(0,batch.index).trim().replace(/ (?:from|in)$/, "") : null;
+  if (rest === null) return null;
+  const range = rest.replace(/^(?:the )?(?:startups|companies) /,"")
+    .replace(/ (?:startups|companies)$/,"");
+  const match = /^(?:first (\d+)|(\d+)\s*(?:-|–|to)\s*(\d+))$/.exec(range);
   if (!match) return null;
   const start = Number(match[2] ?? 1);
   const end = Number(match[1] ?? match[3]);
   if (!Number.isSafeInteger(end) || start < 1 || end < start) return null;
-  const season = match[4][0].toUpperCase() + match[4].slice(1).toLowerCase();
-  return { start, end, period: season + " " + match[5] };
+  return { start, end, period };
 }
 
 export function selectRange<T>(rows: T[], start: number, end: number) {

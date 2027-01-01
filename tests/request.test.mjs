@@ -21,3 +21,9 @@ test("unsupported constraints and invalid ranges are not silently dropped", () =
     assert.equal(parseRequest("Research " + q + " startups from YC Winter 2026"), null);
   }
 });
+test("short batch codes and natural range order",()=>{
+  for (const text of ["YC W26, companies 1–5","Compare YC Winter 2026: first 5 startups","Show 1 to 5 companies from YC W26"])
+    assert.deepEqual(parseRequest(text),{period:"Winter 2026",start:1,end:5});
+  assert.equal(parseRequest("YC S25 first 3")?.period,"Summer 2025");
+  assert.equal(parseRequest("YC W26 first 3 in London"),null);
+});

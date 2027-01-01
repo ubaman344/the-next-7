@@ -37,7 +37,7 @@ export function ResearchBar() {
           </svg>
         </button>
       </div>
-      <p role="status">{request === null && "Try “Research the first 5 startups from YC Winter 2026” or “Show 2–4 companies from YC Winter 2026”. Free-form AI research is not connected yet."}</p>
+      <p role="status">{request === null && "Try “Research the first 5 startups from YC Winter 2026” or “YC W26, companies 2–4”. Free-form AI research is not connected yet."}</p>
       {request && <>
         {feed.loading ? <p role="status">Loading YC companies…</p> :
           feed.failed ? <button type="button" onClick={feed.retry}>Batch unavailable · Retry</button> :
