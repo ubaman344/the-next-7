@@ -1,3 +1,4 @@
+import { PeerList } from "./PeerList";
 import { Founders } from "./Founders";
 import { PrintReport } from "./PrintReport";
 import { useState } from "react";
@@ -29,6 +30,8 @@ export function Analysis({ row }: { row: Company }) {
   const [error,setError] = useState("");
   const [evidence,setEvidence] = useState("");
   const [task,setTask] = useState("brief");
+  const [open,setOpen]=useState(false);
+  const [selected,setSelected]=useState<Company[]>([]);
   async function run() {
     if (reports[task] && !confirm("Replace the current report, including any edits?")) return;
     setBusy(true); setError("");
@@ -52,6 +55,10 @@ export function Analysis({ row }: { row: Company }) {
       if(text.length>4000)return setError("Shorten founder excerpts to 4,000 characters total.");
       setTask("founder");setEvidence(text);setError("");
     }}/>
+    <details onToggle={e=>setOpen(e.currentTarget.open)}>
+      <summary>Potential competitors · {selected.length} selected</summary>
+      {open && <PeerList row={row} selected={selected} onChange={setSelected}/>}
+    </details>
     <div className="research-tools">
       <select aria-label="Report type" value={task} disabled={busy} onChange={e=>{setTask(e.target.value);setEvidence("");setError("");}}>
         <option value="proposal">Personalized proposal</option>
