@@ -1,3 +1,4 @@
+import { Analysis } from "./Analysis";
 import { Notebook } from "./Notebook";
 import { useRef, useState } from "react";
 import { profile, type Company } from "./yc";
@@ -25,6 +26,7 @@ export function Profile({ row }: { row: Company }) {
         <a href={"https://www.google.com/search?q=" + encodeURIComponent([row.name, row.domain, "funding announcement"].join(" "))} target="_blank" rel="noreferrer">Funding news ↗</a>
       </nav>
       <small>Directory data via YC OSS. Verify founder names and funding against original sources.</small>
+      {open && <Analysis row={row} />}
       {open && <Notebook row={row} />}
     </dialog>
   </>;

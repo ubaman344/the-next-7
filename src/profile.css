@@ -24,3 +24,6 @@
 .pipeline summary { cursor: pointer; color: var(--action); }
 .pipeline .notebook { max-width: 52rem; }
 .pipeline article > strong { color: var(--action); }
+.analysis { margin: 1.25rem 0; padding: 1rem; border-radius: var(--radius); background: var(--canvas); }
+.research-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .75rem; }
+.report { white-space: pre-wrap; line-height: 1.65; overflow-wrap: anywhere; }
