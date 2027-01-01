@@ -81,7 +81,8 @@ export function Analysis({ row }: { row: Company }) {
   return <section className="analysis">
     <h3>AI research</h3>
     <small>Uses the supplied directory facts. Verify generated hypotheses before outreach.</small>
-    <Founders report={task==="team" ? reports.team : ""} row={row} target={text=>{
+    <Founders recipient={recipient} report={task==="team" ? reports.team : ""} row={row} target={text=>{
+      if(!text){setRecipient("");setError("Founder details changed. Choose the updated recipient before generating a personalized proposal.");return;}
       if(busy || (recipient && !confirm("Replace the current recipient?")))return;
       if(task!=="proposal" && evidence && !confirm("Clear current input and open the proposal form?"))return;
       if(task!=="proposal")setEvidence("");

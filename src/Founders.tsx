@@ -7,7 +7,7 @@ const labels = {name:"Name",role:"Role",source:"Public source URL",bio:"Public w
 import { founderEvidence, type Founder } from "./founderEvidence";
 const empty:Founder = {name:"",role:"",source:"",bio:"",date:""};
 
-export function Founders({row, useEvidence, target,report}:{row:Company; report?:string; target:(text:string)=>void; useEvidence:(text:string)=>void}) {
+export function Founders({row, useEvidence, target,report,recipient}:{recipient:string;row:Company; report?:string; target:(text:string)=>void; useEvidence:(text:string)=>void}) {
   const key=prefix+row.id;
   const [people,setPeople]=useState<Founder[]>(()=>{
     try { return JSON.parse(localStorage.getItem(key)||"{}").founders || []; }
@@ -15,6 +15,9 @@ export function Founders({row, useEvidence, target,report}:{row:Company; report?
   });
   const [error,setError]=useState("");
   function save(next:Founder[]){
+    if(recipient && !next.some(p=>{
+      try{return founderEvidence([p])===recipient;}catch{return false;}
+    }))target("");
     setPeople(next);
     try {
       const current=JSON.parse(localStorage.getItem(key)||"{}");
