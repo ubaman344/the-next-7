@@ -103,3 +103,12 @@ git config --local core.hooksPath .githooks. This pattern check is not exhaustiv
 Open a YC profile. Potential competitors loads the full YC directory on demand and ranks shared specialties locally. Pick up to three and choose Competitor comparison. Similarity does not establish direct competition.
 
 Founder briefs use public excerpts you supply. Website audits request Gemini URL context and require a successful retrieval signal. Review generated claims before outreach. Generation uses the configured Worker quota. Growth preferences are included in GTM requests. Reports and inputs persist in this browser. Print a research pack includes selected reports only, with directory references where available.
+
+### Founder to proposal workflow
+
+1. Open a company and choose Founder lookup · YC. Generation requests Gemini URL context for the YC company page. A successful retrieval confirms page access only. Check each claim against the linked source.
+2. Under Founders and sources use Add from YC source to prefill the URL and UTC date. Enter public evidence. Prepare a brief or target one founder for a proposal.
+3. Enter a public observation, check sender details, goals and proposed experiment, and review the inputs before generating. Edits save in this browser. Replacing a proposal archives up to five earlier versions locally.
+4. Prepare email and LinkedIn drafts from the edited proposal. Review the text before generating. Copy or print manually. Nothing is sent to prospects.
+
+Each generation uses the existing AI quota. Use public information only. Local records are accessible to other users of the same browser profile.

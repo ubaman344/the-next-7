@@ -18,6 +18,17 @@ export async function analyze(row: Company, task: string, evidence = "", selecti
   return data.text as string;
 }
 
+function CopyDraft({text}:{text:string}) {
+  const [message,setMessage]=useState("");
+  return <>
+    <button type="button" disabled={!text.trim()} onClick={async()=>{
+      try {await navigator.clipboard.writeText(text);setMessage("Copied to clipboard.");}
+      catch {setMessage("Select the draft above and copy it manually.");}
+    }}>Copy draft</button>
+    <small role="status">{message}</small>
+  </>;
+}
+
 export function Analysis({ row }: { row: Company }) {
   const key = prefix + row.id;
   const [reports,setReports] = useState<Record<string,string>>(() => {
@@ -161,6 +172,7 @@ export function Analysis({ row }: { row: Company }) {
       }}>Continue to proposal</button>
       <small> Add a separate public observation before generating.</small>
     </details>}
+    {(task==="proposal" || task==="messages") && reports[task] && <CopyDraft key={task+reports[task]} text={reports[task]}/>}
     {reports[task] && <PrintReport title={row.name + " · " + ({messages:"Outreach drafts",team:"YC founder lookup",competitors:"Competitor comparison",site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
     {task==="proposal" && reports.proposal && <button type="button" disabled={busy} onClick={()=>{
       setEvidence(reports.proposal);setTask("messages");setError("");

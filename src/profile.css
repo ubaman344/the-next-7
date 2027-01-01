@@ -39,3 +39,4 @@
 .peer-row input { accent-color:#146438; width:auto; }
 .proposal-fields { flex-basis:100%; min-width:0; }
 .proposal-fields input { width:100%; padding:.65rem; border:1px solid var(--line); border-radius:.5rem; font:inherit; }
+.proposal-fields > strong, .proposal-fields > label { display:block; margin-bottom:.65rem; }

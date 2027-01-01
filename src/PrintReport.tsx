@@ -29,7 +29,7 @@ export function PrintReport({title, text}: {title:string; text:string}) {
     line("header","THE NEXT 7     /     "+new Date().toLocaleDateString("en-GB",{dateStyle:"long"}));
     line("h1",title);
     for(const paragraph of text.trim().split(/\n\s*\n/)) line("p",paragraph);
-    line("footer","Prepared by Aman · The Next 7");
+    line("footer","The Next 7");
     line("button","Print / Save as PDF").onclick=()=>tab!.print();
     tab.focus();
     tab.print();
