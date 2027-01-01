@@ -40,7 +40,7 @@ function Shortlist({selected,start,end}:{selected:Company[];start:number;end:num
           </li>
         ))}
       </ol>}
-      {picks.length>0 && <BatchReport key={chosen.join(",")} rows={picks}/>}
+      {picks.length>0 && <BatchReport key={picks.map(p=>p.id).join(",")} rows={picks}/>}
     </section>
   );
 }

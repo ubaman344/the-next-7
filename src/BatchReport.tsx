@@ -5,19 +5,28 @@ import type { Company } from "./yc";
 
 export function BatchReport({rows}: {rows: Company[]}) {
   const [busy,setBusy]=useState(false);
-  const [complete,setComplete]=useState(false);
-  const [result,setResult]=useState("");
+  const key="tn7:compare:v2:"+JSON.stringify(rows.map(r=>[r.id,r.name,r.period,r.size,r.hiring,r.status,r.description]));
+  const [saved,setSaved]=useState(()=>{
+    try{return sessionStorage.getItem(key)||"";}catch{return "";}
+  });
+  const [complete,setComplete]=useState(!!saved);
+  const [result,setResult]=useState(saved);
   async function compare(){
     setBusy(true); setComplete(false); setResult("");
-    try { setResult(await analyze(rows[0],"compare","",rows)); setComplete(true); }
+    try {
+      const text=await analyze(rows[0],"compare","",rows);
+      setResult(text); setComplete(true); setSaved(text);
+      try {sessionStorage.setItem(key,text);} catch { /* Storage may be disabled. */ }
+    }
     catch(e){ setResult(e instanceof Error ? e.message : "Could not compare companies."); }
     finally { setBusy(false); }
   }
   return <>
     <button type="button" className="primary" disabled={busy} onClick={compare}>
-      {busy ? "Analyzing…" : "Analyze "+rows.length+" with Gemini"}
+      {busy ? "Analyzing…" : saved ? "Regenerate with Gemini" : "Analyze "+rows.length+" with Gemini"}
     </button>
     <small> One request using public directory data.</small>
+    {saved && !complete && !busy && <button type="button" onClick={()=>{setComplete(true);setResult(saved);}}>Restore previous comparison</button>}
     {complete ? <article className="comparison report" aria-label="Gemini comparison">
       <h3>Outreach priorities</h3>
       <small>Gemini · Verify hypotheses before outreach</small>
