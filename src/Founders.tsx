@@ -6,7 +6,7 @@ const labels = {name:"Name",role:"Role",source:"Public source URL",bio:"Public w
 import { founderEvidence, type Founder } from "./founderEvidence";
 const empty:Founder = {name:"",role:"",source:"",bio:"",date:""};
 
-export function Founders({row, useEvidence}:{row:Company; useEvidence:(text:string)=>void}) {
+export function Founders({row, useEvidence, target}:{row:Company; target:(text:string)=>void; useEvidence:(text:string)=>void}) {
   const key=prefix+row.id;
   const [people,setPeople]=useState<Founder[]>(()=>{
     try { return JSON.parse(localStorage.getItem(key)||"{}").founders || []; }
@@ -23,7 +23,7 @@ export function Founders({row, useEvidence}:{row:Company; useEvidence:(text:stri
   }
   return <details className="founders">
     <summary>Founders and sources ({people.length})</summary>
-    <small>Keep professional facts with their source. Nothing here goes to Gemini until you add it to a brief and generate it.</small>
+    <small>Keep professional facts with their source. Nothing here goes to Gemini until you choose evidence and generate a report.</small>
     {people.map((person,index)=><fieldset key={index}>
       <legend>Founder {index+1}</legend>
       {(Object.keys(labels) as (keyof Founder)[]).map(field=>{
@@ -37,6 +37,10 @@ export function Founders({row, useEvidence}:{row:Company; useEvidence:(text:stri
         try {const text=founderEvidence([person]);setError("");useEvidence(text);}
         catch(e){setError((e as Error).message);}
       }}>Brief this founder</button>
+      <button type="button" onClick={()=>{
+        try {const text=founderEvidence([person]);setError("");target(text);}
+        catch(e){setError((e as Error).message);}
+      }}>Prepare proposal for this founder</button>
       <button onClick={()=>{if(confirm("Remove this founder record?"))save(people.filter((_,i)=>i!==index));}}>Remove</button>
     </fieldset>)}
     {error && <p role="alert">{error}</p>}

@@ -34,10 +34,12 @@ export function Analysis({ row }: { row: Company }) {
   const [task,setTask] = useState("brief");
   const [open,setOpen]=useState(false);
   const [selected,setSelected]=useState<Company[]>([]);
+  const [recipient,setRecipient]=useState("");
   const [experiment,setExperiment]=useState("");
   const [plan,setPlan]=useState({"Target buyer":"","Activation goal":"","My skills and channels":"","Time and budget":""});
   const constraints=Object.entries(plan).filter(([,v])=>v.trim()).map(([k,v])=>k+": "+v).join("\n");
-  const payload=task==="gtm" ? [constraints,evidence].filter(Boolean).join("\n") : task==="proposal" && experiment.trim() ? evidence+"\nProposed experiment (hypothesis only): "+experiment : evidence;
+  const payload=task==="gtm" ? [constraints,evidence].filter(Boolean).join("\n") : task==="proposal" ?
+    [evidence,recipient && "Reviewed recipient evidence:\n"+recipient,experiment.trim() && "Proposed experiment (hypothesis only): "+experiment].filter(Boolean).join("\n") : evidence;
   async function run() {
     if (reports[task] && !confirm("Replace the current report, including any edits?")) return;
     setBusy(true); setError("");
@@ -58,7 +60,12 @@ export function Analysis({ row }: { row: Company }) {
   return <section className="analysis">
     <h3>AI research</h3>
     <small>Uses the supplied directory facts. Verify generated hypotheses before outreach.</small>
-    <Founders row={row} useEvidence={text=>{
+    <Founders row={row} target={text=>{
+      if(busy || (recipient && !confirm("Replace the current recipient?")))return;
+      if(task!=="proposal" && evidence && !confirm("Clear current input and open the proposal form?"))return;
+      if(task!=="proposal")setEvidence("");
+      setTask("proposal");setRecipient(text);setError("");
+    }} useEvidence={text=>{
       if(busy || (evidence && !confirm("Replace the current input with founder evidence?")))return;
       if(text.length>4000)return setError("Shorten founder excerpts to 4,000 characters total.");
       setTask("founder");setEvidence(text);setError("");
@@ -85,6 +92,11 @@ export function Analysis({ row }: { row: Company }) {
         <small>Optional. These preferences go to Gemini with this report.</small>
         <p>{row.size ? "Team size reported" : "Team size unknown"} · {row.hiring ? "Hiring listed" : "Hiring unconfirmed"}</p>
         <p>Add any public launch notes, pricing or onboarding observations to improve the comparison.</p>
+      </div>}
+      {task==="proposal" && recipient && <div>
+        <strong>Recipient evidence shared with Gemini</strong>
+        <p className="report">{recipient}</p>
+        <button type="button" disabled={busy} onClick={()=>setRecipient("")}>Remove recipient</button>
       </div>}
       {task==="proposal" && <p>Include a public observation, target audience and proposed experiment. Review the draft before sharing.</p>}
       {task==="proposal" && <label className="evidence">Proposed experiment (optional, shared with Gemini)
