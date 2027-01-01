@@ -1,3 +1,4 @@
+import { channels } from "./channels";
 import { ResearchPack } from "./ResearchPack";
 import { profile } from "./yc";
 import { PeerList } from "./PeerList";
@@ -18,13 +19,13 @@ export async function analyze(row: Company, task: string, evidence = "", selecti
   return data.text as string;
 }
 
-function CopyDraft({text}:{text:string}) {
+function CopyDraft({text,label="draft"}:{text:string;label?:string}) {
   const [message,setMessage]=useState("");
   return <>
     <button type="button" disabled={!text.trim()} onClick={async()=>{
       try {await navigator.clipboard.writeText(text);setMessage("Copied to clipboard.");}
       catch {setMessage("Select the draft above and copy it manually.");}
-    }}>Copy draft</button>
+    }}>Copy {label}</button>
     <small role="status">{message}</small>
   </>;
 }
@@ -58,6 +59,7 @@ export function Analysis({ row }: { row: Company }) {
   const [proof,setProof]=useState("");
   const payload=task==="gtm" ? [constraints,evidence].filter(Boolean).join("\n") : task==="proposal" ?
     [evidence,"Sender: "+(sender.trim()||"Unsigned"),proof.trim() && "Sender experience: "+proof,constraints,recipient && "Reviewed recipient evidence:\n"+recipient,experiment.trim() && "Proposed experiment (hypothesis only): "+experiment].filter(Boolean).join("\n") : evidence;
+  const pair=task==="messages" && channels(reports.messages||"");
   async function run() {
     if (reports[task] && !confirm("Replace the current report, including any edits?")) return;
     setBusy(true); setError("");
@@ -182,6 +184,12 @@ export function Analysis({ row }: { row: Company }) {
       }}>Continue to proposal</button>
       <small> Add a separate public observation before generating.</small>
     </details>}
+    {pair && <section className="draft-actions" key={reports.messages}>
+      <CopyDraft label="email" text={pair.email}/>
+      <CopyDraft label="LinkedIn note" text={pair.linkedin}/>
+      <small>{Array.from(pair.linkedin).length}/200 characters · {Array.from(pair.linkedin).length>200?"Shorten the note to meet your target.":"Within the writing target."}</small>
+    </section>}
+    {task==="messages" && reports.messages && !pair && <p>For separate copies, put EMAIL: and LINKEDIN: on their own lines before each draft.</p>}
     {(task==="proposal" || task==="messages") && reports[task] && <CopyDraft key={task+reports[task]} text={reports[task]}/>}
     {reports[task] && <PrintReport title={row.name + " · " + ({messages:"Outreach drafts",team:"YC founder lookup",competitors:"Competitor comparison",site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
     {task==="proposal" && reports.proposal && <button type="button" disabled={busy} onClick={()=>{

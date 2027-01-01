@@ -112,3 +112,9 @@ Founder briefs use public excerpts you supply. Website audits request Gemini URL
 4. Prepare email and LinkedIn drafts from the edited proposal. Review the text before generating. Copy or print manually. Nothing is sent to prospects.
 
 Each generation uses the existing AI quota. Use public information only. Local records are accessible to other users of the same browser profile.
+
+### Review and reuse
+
+Founder lookup cards are suggestions. Verify the name and role on YC before saving. Search links open Google with the founder and company names. Suggested questions are excluded from saved founder evidence. Editing or deleting a selected source clears its proposal recipient.
+
+To reuse notes, load the observation, buyer and experiment from the proposal form. To transfer a generated email and LinkedIn note, choose Preview saved AI drafts under Research notes and review both before applying. Keep EMAIL: and LINKEDIN: as standalone headings for separate copying. No automatic sending.
