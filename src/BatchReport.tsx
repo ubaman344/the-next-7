@@ -15,7 +15,7 @@ export function BatchReport({rows}: {rows: Company[]}) {
   }
   return <>
     <button type="button" className="primary" disabled={busy} onClick={compare}>
-      {busy ? "Analyzing…" : "Analyze first "+rows.length+" with Gemini"}
+      {busy ? "Analyzing…" : "Analyze "+rows.length+" with Gemini"}
     </button>
     <small> One request using public directory data.</small>
     <div className="report" role="status">{result}</div>
