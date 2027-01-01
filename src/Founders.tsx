@@ -1,0 +1,42 @@
+import { useState } from "react";
+import { prefix } from "./records";
+import type { Company } from "./yc";
+
+const labels = {name:"Name",role:"Role",source:"Public source URL",bio:"Public work history or interview excerpt",date:"Checked on"};
+type Founder = Record<keyof typeof labels,string>;
+const empty:Founder = {name:"",role:"",source:"",bio:"",date:""};
+
+export function Founders({row, useEvidence}:{row:Company; useEvidence:(text:string)=>void}) {
+  const key=prefix+row.id;
+  const [people,setPeople]=useState<Founder[]>(()=>{
+    try { return JSON.parse(localStorage.getItem(key)||"{}").founders || []; }
+    catch { return []; }
+  });
+  const [error,setError]=useState("");
+  function save(next:Founder[]){
+    setPeople(next);
+    try {
+      const current=JSON.parse(localStorage.getItem(key)||"{}");
+      localStorage.setItem(key,JSON.stringify({...current,id:row.id,name:row.name,founders:next}));
+      setError("");
+    } catch { setError("Changes could not be saved."); }
+  }
+  return <details className="founders">
+    <summary>Founders and sources ({people.length})</summary>
+    <small>Keep professional facts with their source. Nothing here goes to Gemini until you add it to a brief and generate it.</small>
+    {people.map((person,index)=><fieldset key={index}>
+      <legend>Founder {index+1}</legend>
+      {(Object.keys(labels) as (keyof Founder)[]).map(field=>{
+        const change=(value:string)=>save(people.map((p,i)=>i===index?{...p,[field]:value}:p));
+        return <label key={field}>{labels[field]}
+          {field==="bio" ? <textarea value={person.bio} rows={3} maxLength={1500} onChange={e=>change(e.target.value)}/> :
+          <input type={field==="date"?"date":field==="source"?"url":"text"} maxLength={400} value={person[field]} onChange={e=>change(e.target.value)}/>}
+        </label>;
+      })}
+      <button onClick={()=>{if(confirm("Remove this founder record?"))save(people.filter((_,i)=>i!==index));}}>Remove</button>
+    </fieldset>)}
+    {error && <p role="alert">{error}</p>}
+    <button onClick={()=>save([...people,{...empty,date:new Date().toISOString().slice(0,10)}])}>Add founder</button>
+    {people.length>0 && <button onClick={()=>useEvidence(people.map(p=>Object.values(p).join(" · ")).join("\n"))}>Prepare founder brief</button>}
+  </details>;
+}

@@ -1,3 +1,4 @@
+import { Founders } from "./Founders";
 import { PrintReport } from "./PrintReport";
 import { useState } from "react";
 import type { Company } from "./yc";
@@ -46,6 +47,11 @@ export function Analysis({ row }: { row: Company }) {
   return <section className="analysis">
     <h3>AI research</h3>
     <small>Uses the supplied directory facts. Verify generated hypotheses before outreach.</small>
+    <Founders row={row} useEvidence={text=>{
+      if(busy || (evidence && !confirm("Replace the current input with founder evidence?")))return;
+      if(text.length>4000)return setError("Shorten founder excerpts to 4,000 characters total.");
+      setTask("founder");setEvidence(text);setError("");
+    }}/>
     <div className="research-tools">
       <select aria-label="Report type" value={task} disabled={busy} onChange={e=>{setTask(e.target.value);setEvidence("");setError("");}}>
         <option value="proposal">Personalized proposal</option>
