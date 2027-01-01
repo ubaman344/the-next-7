@@ -15,3 +15,8 @@ test("combine founder notes and reviewed records without duplicate names",()=>{
   const storage={length:1,key:()=>"tn7:notes:2",getItem:()=>JSON.stringify({name:"Demo",founder:"Lee",founders:[null,{name:"Lee"},{name:" Jo "}]})};
   assert.deepEqual(pipeline(storage)[0].founders,["Lee","Jo"]);
 });
+import {workload} from "../src/records.ts";
+test("workload skips closed leads and distinguishes overdue and due today",()=>{
+  const rows=["","2026-01-01","2026-01-02","2026-01-03"].map(due=>({stage:"Ready",due}));
+  assert.deepEqual(workload([...rows,{stage:"Closed",due:"2025-12-31"}],"2026-01-02"),{open:4,late:1,today:1,unscheduled:1});
+});

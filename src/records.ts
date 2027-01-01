@@ -38,3 +38,9 @@ export function pipeline(storage: Storage) {
 export function dueNow(row: {stage:string; due:string}, today:string) {
   return row.stage !== "Closed" && !!row.due && row.due <= today;
 }
+
+export function workload(rows:{stage:string;due:string}[],today:string) {
+  const open=rows.filter(r=>r.stage!=="Closed");
+  return {open:open.length,late:open.filter(r=>r.due && r.due<today).length,
+    today:open.filter(r=>r.due===today).length,unscheduled:open.filter(r=>!r.due).length};
+}
