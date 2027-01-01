@@ -32,9 +32,10 @@ export function Analysis({ row }: { row: Company }) {
   const [task,setTask] = useState("brief");
   const [open,setOpen]=useState(false);
   const [selected,setSelected]=useState<Company[]>([]);
+  const [experiment,setExperiment]=useState("");
   const [plan,setPlan]=useState({"Target buyer":"","Activation goal":"","My skills and channels":"","Time and budget":""});
   const constraints=Object.entries(plan).filter(([,v])=>v.trim()).map(([k,v])=>k+": "+v).join("\n");
-  const payload=task==="gtm" ? [constraints,evidence].filter(Boolean).join("\n") : evidence;
+  const payload=task==="gtm" ? [constraints,evidence].filter(Boolean).join("\n") : task==="proposal" && experiment.trim() ? evidence+"\nProposed experiment (hypothesis only): "+experiment : evidence;
   async function run() {
     if (reports[task] && !confirm("Replace the current report, including any edits?")) return;
     setBusy(true); setError("");
@@ -84,6 +85,9 @@ export function Analysis({ row }: { row: Company }) {
         <p>Add any public launch notes, pricing or onboarding observations to improve the comparison.</p>
       </div>}
       {task==="proposal" && <p>Include a public observation, target audience and proposed experiment. Review the draft before sharing.</p>}
+      {task==="proposal" && <label className="evidence">Proposed experiment (optional, shared with Gemini)
+        <textarea rows={3} maxLength={1600} value={experiment} disabled={busy} onChange={e=>setExperiment(e.target.value)}/>
+      </label>}
       {task==="site" ? <p>Ask Gemini to read the public homepage of <strong>{row.domain}</strong>. Uses URL context and may consume additional input tokens.</p> :
       <label className="evidence">{task==="founder" ? "Public founder bio and source" : task==="proposal" ? "Public proposal context" : "Public product details (optional)"}
         <textarea maxLength={4000} rows={3} disabled={busy} value={evidence} onChange={e=>setEvidence(e.target.value)} />
@@ -109,6 +113,16 @@ export function Analysis({ row }: { row: Company }) {
           } catch { setError("Could not save edits. Copy the text before closing."); }
         }} />
       </label> : <p className="report">{reports[task]}</p>)}
+    {reports[task] && ["gtm","competitors","site"].includes(task) && <details>
+      <summary>Turn an opportunity into a proposal</summary>
+      <label className="evidence">Paste or describe one experiment from the report. Review before continuing.
+        <textarea rows={4} maxLength={1600} value={experiment} onChange={e=>setExperiment(e.target.value)}/>
+      </label>
+      <button type="button" disabled={busy || !experiment.trim()} onClick={()=>{
+        setTask("proposal");setEvidence("");setError("");
+      }}>Continue to proposal</button>
+      <small> Add a separate public observation before generating.</small>
+    </details>}
     {reports[task] && <PrintReport title={row.name + " · " + ({competitors:"Competitor comparison",site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
   </section>;
 }
