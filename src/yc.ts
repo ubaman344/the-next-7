@@ -1,6 +1,7 @@
 export type Company = {
   name: string; slug: string; domain: string; industry: string; city: string;
   size: number; description: string; investor: string; period: string; status: string;
+  stage?: string; hiring?: boolean;
   id?: number; site?: string; logo?: string; tags?: string[];
 };
 
@@ -25,6 +26,8 @@ export function decodeCompanies(raw: unknown, batch = ""): Company[] {
     const category = String(item.subindustry || "").split(" -> ").pop();
     const topics = [...new Set([category, ...tags])].filter(t => t && t !== item.industry);
     rows.push({
+      stage: typeof item.stage === "string" ? item.stage : "",
+      hiring: typeof item.isHiring === "boolean" ? item.isHiring : undefined,
       id: item.id, name: item.name, slug: item.slug, domain, site, tags,
       logo: /^https:\/\/(bookface-images\.s3\.amazonaws\.com|bookface-images\.s3\.us-west-2\.amazonaws\.com|bookface\.ycombinator\.com)\//.test(item.small_logo_thumb_url)
         ? item.small_logo_thumb_url : "",

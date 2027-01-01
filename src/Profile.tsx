@@ -13,12 +13,16 @@ export function Profile({ row }: { row: Company }) {
         <button onClick={() => ref.current?.close()} aria-label="Close profile">Close ×</button>
       </header>
       <p>{row.description}</p>
-      <dl>{[["Sector",row.industry],["Location",row.city],["Team",row.size],["Status",row.status]].map(([label,value]) =>
+      <dl>{[["Sector",row.industry],["Location",row.city],["Team",row.size],["Status",row.status],
+        ["Stage",row.stage],["Hiring",row.hiring ? "Hiring listed" : "Not confirmed"]].map(([label,value]) =>
         <div key={label}><dt>{label}</dt><dd>{value || "Not reported"}</dd></div>)}</dl>
       <nav aria-label="Sources">
         {row.site && <a href={row.site} target="_blank" rel="noreferrer">Website ↗</a>}
         <a href={profile(row)} target="_blank" rel="noreferrer">YC profile ↗</a>
+        <a href={"https://www.google.com/search?q=" + encodeURIComponent([row.name, row.domain, "founders site:linkedin.com/in"].join(" "))} target="_blank" rel="noreferrer">Find founders ↗</a>
+        <a href={"https://www.google.com/search?q=" + encodeURIComponent([row.name, row.domain, "funding announcement"].join(" "))} target="_blank" rel="noreferrer">Funding news ↗</a>
       </nav>
+      <small>Directory data via YC OSS. Verify founder names and funding against original sources.</small>
     </dialog>
   </>;
 }

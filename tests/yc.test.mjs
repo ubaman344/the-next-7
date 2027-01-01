@@ -24,3 +24,8 @@ test("missing or unsafe links fall back to profiles and initials", () => {
   assert.equal(profile(row), "https://www.ycombinator.com/companies/demo");
   assert.throws(() => decodeCompanies({}));
 });
+test("unreported hiring remains unknown", () => {
+  const [company] = decodeCompanies([record]);
+  assert.equal(company.hiring, undefined);
+  assert.equal(decodeCompanies([{...record, isHiring: true}])[0].hiring, true);
+});
