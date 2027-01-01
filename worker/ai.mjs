@@ -1,3 +1,4 @@
+import { reserve } from "./quota.mjs";
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
 const tasks = {
   compare:"Compare every selected company once. Prioritize outreach based on likely buyer clarity, experiment feasibility and known hiring signals. Include one proposed growth test per company and explain missing evidence. Label the ranking as a hypothesis. Never invent current needs or budgets.",
@@ -9,6 +10,19 @@ const tasks = {
 export async function analyze(req,env,send=fetch){
   if(req.method!=="POST")return reply({error:"POST required"},405);
   if(!env.GEMINI_API_KEY)return reply({error:"Add GEMINI_API_KEY in Cloudflare to enable research."},503);
+  if(env.PRIVATE_MODE!=="true" && req.body && !req.headers.has("Content-Length")){
+    const reader=req.body.getReader();
+    const parts=[];
+    let size=0;
+    while(true){
+      const {value,done}=await reader.read();
+      if(done)break;
+      size+=value.length;
+      if(size>24000){reader.cancel();return reply({error:"Shorten the input."},413);}
+      parts.push(value);
+    }
+    req=new Request(req.url,{method:"POST",headers:req.headers,body:new Blob(parts)});
+  }
   if(Number(req.headers.get("Content-Length"))>24000)return reply({error:"Shorten the input."},413);
   const body=await req.json().catch(()=>null);
   if(!body || !Object.hasOwn(tasks,body.task) || !body.company?.name)return reply({error:"Invalid research request."},400);
@@ -28,6 +42,11 @@ export async function analyze(req,env,send=fetch){
   const model=env.GEMINI_MODEL || "gemini-3.1-flash-lite";
   if(!/^gemini-[a-z0-9.-]+$/.test(model))return reply({error:"Invalid model ID."},400);
   try{
+    if(env.PRIVATE_MODE!=="true"){
+      try{
+        if(!await reserve(env.DB,req))return reply({error:"Public AI limit reached. Try later or after midnight UTC."},429);
+      }catch{return reply({error:"Public AI is waiting for Cloudflare D1."},503);}
+    }
     const result=await send("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
       method:"POST",signal:AbortSignal.timeout(50000),
       headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},

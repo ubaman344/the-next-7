@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { analyze } from "../worker/ai.mjs";
 const request=(task="brief")=>new Request("https://example.org",{method:"POST",body:JSON.stringify({task,company:{name:"Test",email:"PRIVATE"}})});
-const env={GEMINI_API_KEY:"fake"};
+const env={PRIVATE_MODE:"true",GEMINI_API_KEY:"fake"};
 test("only expected inputs reach provider",async()=>{
   const res=await analyze(request(),env,async(url,init)=>{
     assert.ok(!url.includes("fake"));

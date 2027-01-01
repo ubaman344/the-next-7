@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 const versionKey = "tn7:revision";
 function snapshot() {
@@ -7,6 +7,10 @@ function snapshot() {
 }
 
 export function Account() {
+  const [privateMode,setPrivateMode]=useState(false);
+  useEffect(()=>{
+    fetch("/api/mode").then(r=>r.json()).then(data=>setPrivateMode(data.privateMode===true)).catch(()=>{});
+  },[]);
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -42,10 +46,10 @@ export function Account() {
     <button className="avatar" aria-label="Aman’s workspace" onClick={()=>dialog.current?.showModal()}>AM</button>
     <dialog ref={dialog} className="profile" aria-label="Your workspace">
       <header><h2>Your workspace</h2><button onClick={()=>dialog.current?.close()}>Close ×</button></header>
-      <p>Save on this device, then restore on another. This includes bookmarks, research, drafts and outreach. Changes stay local until saved.</p>
+      <p>{privateMode ? "Save on this device, then restore on another." : "Your bookmarks, notes and outreach stay in this browser. Anyone using this browser profile can see them. Cloud sync is disabled."}</p>
       <div className="sync">
-        <button disabled={busy} className="primary" onClick={()=>sync(true)}>Save to cloud</button>
-        <button disabled={busy} onClick={()=>sync(false)}>Restore from cloud</button>
+        {privateMode && <><button disabled={busy} className="primary" onClick={()=>sync(true)}>Save to cloud</button>
+        <button disabled={busy} onClick={()=>sync(false)}>Restore from cloud</button></>}
         <button onClick={()=>{
           const a=document.createElement("a");
           a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot())],{type:"application/json"}));
@@ -53,8 +57,8 @@ export function Account() {
         }}>Download backup</button>
       </div>
       <p role="status">{status}</p>
-      <form method="post" action="/api/logout"><button>Sign out</button></form>
-      <small>Signing out keeps this browser’s local data. Use a trusted device.</small>
+      {privateMode && <><form method="post" action="/api/logout"><button>Sign out</button></form>
+      <small>Signing out keeps this browser’s local data. Use a trusted device.</small></>}
     </dialog>
   </div>;
 }

@@ -55,9 +55,13 @@ company website and belong to their respective owners.
 ## Production on Cloudflare Workers
 
 Use the existing the-next-7 Worker connected to main. Build with npm run build,
-deploy with npx wrangler deploy. Set APP_PASSWORD (at least 24 random characters)
-and optional GEMINI_API_KEY as production Worker secrets before deploying.
-The Worker blocks access without APP_PASSWORD. Sign in via the Worker URL.
+deploy with npx wrangler deploy. Public by default. Set GEMINI_API_KEY as
+a production Worker secret to enable optional AI. Public mode disables cloud
+workspace reads and writes. AI attempts are capped at 5 per IP per UTC day,
+3 per minute and 30 per UTC day site-wide. D1 stores a daily IP hash for
+quota enforcement. Previous days are cleared on the next request.
+For private mode only, set PRIVATE_MODE=true and an APP_PASSWORD secret
+of at least 24 random characters. The following sync instructions apply only in private mode.
 Local Vite and a standalone static Pages deployment bypass this gate and cannot
 run these APIs. Do not publish dist separately. For local integration testing use
 npm run build and npx wrangler dev with a private .dev.vars file.
