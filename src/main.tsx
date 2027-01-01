@@ -1,3 +1,4 @@
+import { Investors } from "./Investors";
 import { useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import "./theme.css";
@@ -27,7 +28,7 @@ function App() {
           ) : page === "outreach" ? (
             <><h2>Outreach</h2><p>Your proposals and follow-ups will appear here.</p></>
           ) : (
-            <h2>Discover startups</h2>
+            <Investors />
           )}
         </section>
       </main>

@@ -1,0 +1,70 @@
+.discovery-heading, .all-investors, .investors button {
+  display: flex;
+  align-items: center;
+}
+.discovery-heading {
+  justify-content: space-between;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin: 2.5rem 0;
+}
+.discovery-heading h2 { margin: 0; }
+.discovery-heading .all-investors {
+  border: none;
+  background: transparent;
+  color: var(--action);
+  padding: 0;
+  gap: .25em;
+  font: 650 clamp(1rem, 2.25vw, 1.5rem)/1.2 var(--serif);
+  letter-spacing: -.03em;
+}
+.discovery-heading .all-investors:is(:hover,[aria-pressed="true"]) {
+  background: transparent;
+  color: var(--action);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.all-investors svg { width: .8em; }
+.investors {
+  margin-inline: -.55rem;
+  display: grid;
+  grid-template-columns: 1.14fr 1fr 1fr 1fr;
+  gap: clamp(.5rem, 1.35vw, 1rem);
+}
+.investors button {
+  justify-content: center;
+  gap: .6em;
+  padding: .5rem;
+  min-width: 0;
+  min-height: clamp(4rem, 7.8vw, 5.125rem);
+  font-size: clamp(1rem, 2.2vw, 1.5rem);
+  letter-spacing: -.035em;
+  font-weight: 750;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.investors button[aria-pressed="true"] { color: white; }
+.investors svg { width: 1em; color: var(--action); flex: none; }
+.investors img { display: block; max-width: 76%; }
+.investors .yc { width: 2em; border-radius: .33em; }
+.investors .antler { width: 5.8em; }
+.investors .a16z { width: 5.5em; }
+.investors .techstars { width: 7em; }
+.investors [aria-pressed="true"] img:is(.a16z, .techstars) { filter: brightness(0) invert(1); }
+@media (max-width: 48rem) {
+  .investors { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+  .investors button { font-size: clamp(.8rem, 3.45vw, 1.25rem); gap: .4em; }
+  .discovery-heading { margin: 1.5rem 0 1rem; }
+}
+@media (max-width: 26rem) {
+  .investors .yc { width: 1.5em; }
+  .investors button { padding: .25rem; min-height: 3.5rem; }
+}
+.investors [aria-pressed="true"] .antler {
+  background: white;
+  padding: .2em;
+  border-radius: .25em;
+}
+@media (max-width: 22rem) {
+  .investors { grid-template-columns: 1fr; }
+}

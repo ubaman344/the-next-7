@@ -18,3 +18,7 @@ Keep credentials in local environment files or Cloudflare secrets. Never include
 
 Use Node.js 24. Run `npm ci` and `npm run dev` from the repository root.
 Run `npm run build` to type-check and create the static site in `dist/`.
+
+## Investor artwork
+
+The selector uses SVG marks from the official websites of [Y Combinator](https://www.ycombinator.com/), [Antler](https://www.antler.co/), [Andreessen Horowitz](https://a16z.com/) and [Techstars](https://www.techstars.com/). The marks identify the respective organizations. They remain the property of their owners and do not imply endorsement.
