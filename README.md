@@ -128,3 +128,7 @@ Under Notes and drafts, add a proposed experiment to prepare an editable follow-
 Select a workload count to narrow the list. Next 7 days starts tomorrow. Sort by due date, company or stage. Clear date removes a scheduled follow-up. Counts use local dates and refresh automatically.
 
 Log contact records an interaction locally. Contact dates cannot be in the future. The channel filter uses the most recent contact date, with the latest entry winning ties. Activity displays the time logged and the contact date. The 30 most recent activity entries share space with schedule and stage changes. No messages are sent.
+
+Log contact can also record the person, outcome, next action and an optional follow-up. Backdated interactions remain in Activity. A blank reminder keeps the current date. Missing next action shows open companies with a logged interaction and no action on the latest one.
+
+Export visible CSV downloads the current filtered order, including the latest contact name and next action. Treat this file as private. It excludes notes, reports, drafts and activity history and cannot restore a workspace.

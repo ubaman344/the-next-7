@@ -66,3 +66,17 @@ test("contact details preserve the stage and update reminders only when requeste
   for(const patch of [{outcome:"invalid"},{reminder:"2027-02-30"},{date:"2027-01-01",reminder:"2027-01-10"}])
     assert.throws(()=>recordContact(saved,{...contact,...patch},now));
 });
+import {matchesLead,leadCsv} from "../src/records.ts";
+test("lead filters use the latest contact and skip uncontacted or closed leads for missing actions",()=>{
+  const lead={name:"Example",founders:[],stage:"Ready",lastContact:{person:"Lee",outcome:"Interested",next:"Share demo"}};
+  assert.ok(matchesLead(lead,"lee","Interested",false));
+  assert.ok(matchesLead(lead,"demo","",false));
+  assert.ok(!matchesLead(lead,"","Declined",false));
+  assert.ok(!matchesLead(lead,"","",true));
+  for(const stage of ["Ready","Closed"])assert.equal(matchesLead({...lead,stage,lastContact:{}},"","",true),stage==="Ready");
+  assert.ok(!matchesLead({...lead,lastContact:undefined},"","",true));
+});
+test("CSV protects formula-like names, escapes quotes and excludes private records",()=>{
+  const csv=leadCsv([{name:" =1+1",stage:"Ready",events:["PRIVATE"],reports:"PRIVATE",lastContact:{person:'Lee, "Jo"',note:"PRIVATE"}}]);
+  assert.ok(csv.includes("' =1+1") && csv.includes('Lee, ""Jo""') && !csv.includes("PRIVATE"));
+});

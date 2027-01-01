@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Notebook } from "./Notebook";
-import { outcomes, contactChannels, recordContact, type Contact, inWindow, changedRecord, localDay, workload, dueNow, pipeline, stages } from "./records";
+import { matchesLead, leadCsv, outcomes, contactChannels, recordContact, type Contact, inWindow, changedRecord, localDay, workload, dueNow, pipeline, stages } from "./records";
 
 export function Outreach() {
   const [windowName,setWindowName]=useState("");
@@ -14,6 +14,8 @@ export function Outreach() {
   },[]);
   const now = new Date();
   const today = localDay(now);
+  const [outcome,setOutcome]=useState("");
+  const [missing,setMissing]=useState(false);
   const [channel,setChannel]=useState("");
   const [stage,setStage]=useState("");
   const [query, setQuery] = useState("");
@@ -32,9 +34,16 @@ export function Outreach() {
   }
   if (!entries) return <p>Browser storage unavailable.</p>;
   const counts=workload(entries,today);
-  const visible = entries.filter(row => inWindow(row,windowName,today,localDay(now,7)) && (!channel || (row.lastContact?.channel || "Unlogged")===channel) && (!stage || row.stage===stage) && [row.name,...row.founders].some(name=>name.toLowerCase().includes(query.trim().toLowerCase())));
+  const visible = entries.filter(row => inWindow(row,windowName,today,localDay(now,7)) && (!channel || (row.lastContact?.channel || "Unlogged")===channel) && (!stage || row.stage===stage) && matchesLead(row,query,outcome,missing));
   if(sort==="Company")visible.sort((a,b)=>a.name.localeCompare(b.name));
   if(sort==="Stage")visible.sort((a,b)=>stages.indexOf(a.stage)-stages.indexOf(b.stage));
+  if(sort==="Latest contact")visible.sort((a,b)=>(b.lastContact?.date||"").localeCompare(a.lastContact?.date||""));
+  function download(){
+    const href=URL.createObjectURL(new Blob(["\uFEFF",leadCsv(visible)],{type:"text/csv;charset=utf-8"}));
+    const a=document.createElement("a");
+    a.href=href;a.download="the-next-7-outreach-"+today+".csv";a.click();
+    setTimeout(()=>URL.revokeObjectURL(href),1000);
+  }
   const toggle=(label:string)=>setWindowName(windowName===label?"":label);
   return <section className="pipeline">
     <h2>Outreach</h2>
@@ -43,7 +52,7 @@ export function Outreach() {
       {Object.entries({"Open":counts.open,"Overdue":counts.late,"Due today":counts.today,"Unscheduled":counts.unscheduled}).map(([label,count])=>
         <button key={label} aria-pressed={windowName===label} onClick={()=>toggle(label)}><strong>{count}</strong> {label}</button>)}
     </div>
-    <div className="lead-tools"><input type="search" placeholder="Find company or founder" aria-label="Find company or founder" value={query} onChange={e => setQuery(e.target.value)} />
+    <div className="lead-tools"><input type="search" placeholder="Search companies, people or actions" aria-label="Search companies, people or actions" value={query} onChange={e => setQuery(e.target.value)} />
     <select aria-label="Filter by outreach stage" value={stage} onChange={e=>setStage(e.target.value)}>
       <option value="">All stages</option>
       {stages.map(s=><option key={s}>{s}</option>)}
@@ -52,14 +61,20 @@ export function Outreach() {
       <option value="">All channels</option>
       {[...contactChannels,"Unlogged"].map(c=><option key={c}>{c}</option>)}
     </select>
+    <select aria-label="Latest outcome" value={outcome} onChange={e=>setOutcome(e.target.value)}>
+      <option value="">All outcomes</option>
+      {outcomes.map(c=><option key={c}>{c}</option>)}
+    </select>
+    <button aria-pressed={missing} title="Open companies with a logged contact and no next action" onClick={()=>setMissing(!missing)}>Missing next action</button>
     <select aria-label="Sort leads" value={sort} onChange={e=>setSort(e.target.value)}>
-      {["Due date","Company","Stage"].map(s=><option key={s}>{s}</option>)}
+      {["Due date","Company","Stage","Latest contact"].map(s=><option key={s}>{s}</option>)}
     </select>
     <button aria-pressed={windowName==="Next 7 days"} onClick={()=>toggle("Next 7 days")}>Next 7 days</button>
     <button aria-pressed={windowName==="Due by today"} onClick={()=>toggle("Due by today")}>
       Due by today ({entries.filter(row => dueNow(row,today)).length})
     </button>
-    {(channel || stage || query || windowName || sort!=="Due date") && <button onClick={()=>{setChannel("");setStage("");setQuery("");setWindowName("");setSort("Due date");}}>Clear filters</button>}
+    {(missing || outcome || channel || stage || query || windowName || sort!=="Due date") && <button onClick={()=>{setMissing(false);setOutcome("");setChannel("");setStage("");setQuery("");setWindowName("");setSort("Due date");}}>Clear filters</button>}
+      <button disabled={!visible.length} onClick={download} title="Includes names and next actions. Excludes notes and drafts.">Export visible CSV ({visible.length})</button>
     </div><p role="status">Showing {visible.length} of {entries.length}</p>
     {error && <p role="alert">Could not save your change.</p>}
     {!visible.length && <p>{entries.length ? "No matches." : "Open a company in Discover to begin."}</p>}

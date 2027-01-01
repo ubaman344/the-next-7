@@ -100,3 +100,23 @@ export function recordContact(data:Record<string,unknown>,contact:Contact,now:Da
   return {...data,due:reminder || data.due,lastContact:last && last.date>date ? last : {channel,date,person:person.trim(),outcome,next:next.trim()},
     events:[{at:now.toISOString(),action},...events].slice(0,30)};
 }
+
+type Lead=ReturnType<typeof pipeline>[number];
+export function matchesLead(row:Lead,query:string,outcome:string,missing:boolean){
+  const last=row.lastContact;
+  if(outcome && last?.outcome!==outcome)return false;
+  if(missing && (row.stage==="Closed" || !last || last.next?.trim()))return false;
+  return [row.name,...row.founders,last?.person,last?.next].some(value=>
+    typeof value==="string" && value.toLowerCase().includes(query.trim().toLowerCase()));
+}
+
+export function leadCsv(rows:Lead[]){
+  const quote=(value="")=>{
+    const safe=/^[\s\u0000-\u001f]*[=+@-]/.test(value)?"'"+value:value;
+    return '"'+safe.replaceAll('"','""')+'"';
+  };
+  const header=["Company","Stage","Follow-up","Contact date","Channel","Person","Outcome","Next action"];
+  return [header,...rows.map(r=>[r.name,r.stage,r.due,r.lastContact?.date,r.lastContact?.channel,
+    r.lastContact?.person,r.lastContact?.outcome,r.lastContact?.next])]
+    .map(row=>row.map(quote).join(",")).join("\r\n");
+}
