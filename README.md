@@ -13,3 +13,8 @@ Use a near-white mint background, a forest-green landscape header, serif heading
 ## Configuration
 
 Keep credentials in local environment files or Cloudflare secrets. Never include API keys or private prospect notes in the repository.
+
+## Local development
+
+Use Node.js 24. Run `npm ci` and `npm run dev` from the repository root.
+Run `npm run build` to type-check and create the static site in `dist/`.
