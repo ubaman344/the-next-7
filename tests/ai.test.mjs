@@ -16,3 +16,4 @@ test("configuration, task and quota errors",async()=>{
   assert.equal((await analyze(request("bad"),env)).status,400);
   assert.equal((await analyze(request(),env,async()=>new Response(null,{status:429}))).status,429);
 });
+test("founder brief requires evidence",async()=>assert.equal((await analyze(request("founder"),env)).status,400));

@@ -27,3 +27,4 @@
 .analysis { margin: 1.25rem 0; padding: 1rem; border-radius: var(--radius); background: var(--canvas); }
 .research-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .75rem; }
 .report { white-space: pre-wrap; line-height: 1.65; overflow-wrap: anywhere; }
+.evidence { width: 100%; } .evidence textarea { display:block; width:100%; resize:vertical; font: inherit; padding:.65rem; border:1px solid var(--line); border-radius:.6rem; }

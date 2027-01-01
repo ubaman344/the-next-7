@@ -21,11 +21,12 @@ export function Analysis({ row }: { row: Company }) {
   });
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
+  const [evidence,setEvidence] = useState("");
   const [task,setTask] = useState("brief");
   async function run() {
     setBusy(true); setError("");
     try {
-      const result = await analyze(row,task);
+      const result = await analyze(row,task,evidence);
       const updated = {...reports,[task]:result};
       setReports(updated);
       const current = JSON.parse(localStorage.getItem(key) || "{}");
@@ -37,10 +38,15 @@ export function Analysis({ row }: { row: Company }) {
     <h3>AI research</h3>
     <small>Uses the supplied directory facts. Verify generated hypotheses before outreach.</small>
     <div className="research-tools">
-      <select aria-label="Report type" value={task} disabled={busy} onChange={e=>{setTask(e.target.value);setError("");}}>
+      <select aria-label="Report type" value={task} disabled={busy} onChange={e=>{setTask(e.target.value);setEvidence("");setError("");}}>
+        <option value="founder">Founder brief</option>
         <option value="brief">Market brief</option>
       </select>
-      <button className="primary" disabled={busy} onClick={run}>
+      <label className="evidence">{task==="founder" ? "Public founder bio and source" : "Public product details (optional)"}
+        <textarea maxLength={4000} rows={3} disabled={busy} value={evidence} onChange={e=>setEvidence(e.target.value)} />
+        <small>Only the directory facts and this box go to Gemini. Use public information only.</small>
+      </label>
+      <button className="primary" disabled={busy || (task==="founder" && !evidence.trim())} onClick={run}>
         {busy ? "Preparing…" : reports[task] ? "Regenerate with Gemini" : "Generate with Gemini"}
       </button>
     </div>

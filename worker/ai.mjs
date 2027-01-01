@@ -1,5 +1,6 @@
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
 const tasks = {
+  founder:"Extract founder names, roles, experience, and evidence for each claim only from supplied excerpts. Distinguish facts from questions. Do not infer personal details or invent profiles. State what is missing. Suggest two respectful business questions.",
   brief:"Write a compact market brief. Separate provided facts, likely customer and buyer hypotheses, distribution opportunities, and three questions to validate. Never guess revenue, traction, funding or founders."
 };
 export async function analyze(req,env,send=fetch){
@@ -12,6 +13,8 @@ export async function analyze(req,env,send=fetch){
   for(const key of ["name","domain","industry","description","period","city","size","status","stage"]){
     context[key]=String(body.company[key]??"").slice(0,300);
   }
+  if(typeof body.evidence==="string")context.evidence=body.evidence.trim().slice(0,4000);
+  if(body.task==="founder" && !context.evidence)return reply({error:"Paste a public founder bio first."},400);
   const model=env.GEMINI_MODEL || "gemini-3.1-flash-lite";
   if(!/^gemini-[a-z0-9.-]+$/.test(model))return reply({error:"Invalid model ID."},400);
   try{
