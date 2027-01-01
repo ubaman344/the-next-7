@@ -43,3 +43,4 @@
 .comparison p { margin-top:.45rem; }
 .comparison small { color:var(--metadata); }
 .selection > small { display:block; margin-top:.4rem; color:var(--muted); }
+.results-heading nav { display:flex; flex-wrap:wrap; gap:1rem; margin-top:.75rem; }

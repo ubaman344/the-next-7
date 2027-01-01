@@ -39,3 +39,12 @@ export function readResearch(hash:string) {
   const match=/^#research\/(Winter|Summer|Spring|Fall)-(20\d\d)\/(\d+)-(\d+)$/.exec(hash);
   return match && parseRequest("YC "+match[1]+" "+match[2]+", "+match[3]+"-"+match[4]);
 }
+
+export function adjacent({period,start,end}:ResearchRange,total:number) {
+  const width=end-start+1;
+  const previousEnd=Math.min(total,start-1);
+  return {
+    previous:previousEnd>0 ? researchHash({period,start:Math.max(1,previousEnd-width+1),end:previousEnd}) : null,
+    next:end<total ? researchHash({period,start:end+1,end:end+width}) : null,
+  };
+}
