@@ -31,9 +31,17 @@ export function Founders({row, useEvidence, target,report}:{row:Company; report?
       {suggestions.map((person,i)=><article key={i}>
         <strong>{person.name}</strong> · {person.role || "Role unknown"}
         {person.work && <p>Reported work · {person.work}</p>}
+        {people.some(p=>p.name.trim().toLowerCase()===person.name.toLowerCase()) ?
+          <p>Already in Founders and sources</p> :
+          <button type="button" onClick={()=>{
+            if(!confirm("Have you checked "+person.name+" and their role on YC? Only name and role will be added."))return;
+            save([...people,{name:person.name,role:person.role,source:profile(row),
+              date:new Date().toISOString().slice(0,10),bio:person.name+" · "+(person.role||"Listed founder")}]);
+          }}>Save checked founder</button>}
         {person.question && <p>Suggested question · {person.question}</p>}
       </article>)}
     </section>}
+    {error && <p role="alert">{error}</p>}
     <details className="founders">
     <summary>Founders and sources ({people.length})</summary>
     <small>Keep professional facts with their source. Nothing here goes to Gemini until you choose evidence and generate a report.</small>
@@ -56,7 +64,7 @@ export function Founders({row, useEvidence, target,report}:{row:Company; report?
       }}>Prepare proposal for this founder</button>
       <button onClick={()=>{if(confirm("Remove this founder record?"))save(people.filter((_,i)=>i!==index));}}>Remove</button>
     </fieldset>)}
-    {error && <p role="alert">{error}</p>}
+
     <button onClick={()=>save([...people,{...empty,date:new Date().toISOString().slice(0,10)}])}>Add founder</button>
     <button type="button" onClick={()=>save([...people,{...empty,source:profile(row),date:new Date().toISOString().slice(0,10)}])}>Add from YC source</button>
     <a href={profile(row)} target="_blank" rel="noreferrer">Check YC listing ↗</a>
