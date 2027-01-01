@@ -17,6 +17,7 @@ export function Profile({ row }: { row: Company }) {
       </header>
       <p>{row.description}</p>
       <dl>{[["Sector",row.industry],["Location",row.city],["Team",row.size],["Status",row.status],
+        ["Category",row.category],["Directory launch",row.launched],
         ["Stage",row.stage],["Hiring",row.hiring ? "Hiring listed" : "Not confirmed"]].map(([label,value]) =>
         <div key={label}><dt>{label}</dt><dd>{value || "Not reported"}</dd></div>)}</dl>
       <nav aria-label="Sources">

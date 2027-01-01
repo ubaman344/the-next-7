@@ -33,9 +33,10 @@ export async function analyze(req,env,send=fetch){
       ["name","domain","industry","period","city","size","description","status","hiring"].map(k=>[k,String(item?.[k]??"").slice(0,220)])
     ));
   }
-  for(const key of ["name","domain","industry","description","period","city","size","status","stage"]){
+  for(const key of ["name","domain","industry","description","period","city","size","status","stage","category","launched","hiring"]){
     context[key]=String(body.company[key]??"").slice(0,300);
   }
+  if(!body.company.size)context.size="Not reported";
   if(typeof body.evidence==="string")context.evidence=body.evidence.trim().slice(0,4000);
   if(body.task==="proposal" && !context.evidence)return reply({error:"Add a public observation first."},400);
   if(body.task==="founder" && !context.evidence)return reply({error:"Paste a public founder bio first."},400);

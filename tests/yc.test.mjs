@@ -29,3 +29,9 @@ test("unreported hiring remains unknown", () => {
   assert.equal(company.hiring, undefined);
   assert.equal(decodeCompanies([{...record, isHiring: true}])[0].hiring, true);
 });
+test("launch is an ISO date only when a valid timestamp was supplied",()=>{
+  const [r]=decodeCompanies([{...record,subindustry:"B2B -> Analytics",launched_at:1704067200}]);
+  assert.equal(r.category,"Analytics");
+  assert.equal(r.launched,"2024-01-01");
+  assert.equal(decodeCompanies([record])[0].launched,undefined);
+});

@@ -1,6 +1,7 @@
 export type Company = {
   name: string; slug: string; domain: string; industry: string; city: string;
   size: number; description: string; investor: string; period: string; status: string;
+  category?: string; launched?: string;
   stage?: string; hiring?: boolean;
   id?: number; site?: string; logo?: string; tags?: string[];
 };
@@ -26,6 +27,9 @@ export function decodeCompanies(raw: unknown, batch = ""): Company[] {
     const category = String(item.subindustry || "").split(" -> ").pop();
     const topics = [...new Set([category, ...tags])].filter(t => t && t !== item.industry);
     rows.push({
+      category: category?.trim(),
+      launched: Number.isInteger(item.launched_at) && item.launched_at > 0 && item.launched_at < 4102444800
+        ? new Date(item.launched_at * 1000).toISOString().slice(0,10) : undefined,
       stage: typeof item.stage === "string" ? item.stage : "",
       hiring: typeof item.isHiring === "boolean" ? item.isHiring : undefined,
       id: item.id, name: item.name, slug: item.slug, domain, site, tags,
