@@ -24,3 +24,4 @@ test("GTM request includes experiment criteria and limits public context",async(
   assert.match(payload.systemInstruction.parts[0].text,/stop condition/);
   assert.equal(JSON.parse(payload.contents[0].parts[0].text).evidence.length,4000);
 });
+test("no proposal without evidence",async()=>assert.equal((await analyze(request("proposal"),env)).status,400));

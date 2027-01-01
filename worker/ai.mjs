@@ -1,5 +1,6 @@
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
 const tasks = {
+  proposal:"Write a concise client-facing 30-day proposal by Aman. Start with a specific observation from the supplied evidence. Present the target buyer as a hypothesis, then a low-cost experiment, deliverables for days 1–7, 8–21 and 22–30, measurement plan, limitations and one next step. Do not promise outcomes, invent credentials or include fees.",
   gtm:"Develop three distinct acquisition experiments. For each, give a specific audience, trigger, channel, message, activation metric, effort and stop condition. Rank by evidence and effort. Explain which one to run first, clearly separating proposed thresholds from known metrics. Avoid claims about their existing marketing unless evidenced.",
   founder:"Extract founder names, roles, experience, and evidence for each claim only from supplied excerpts. Distinguish facts from questions. Do not infer personal details or invent profiles. State what is missing. Suggest two respectful business questions.",
   brief:"Write a compact market brief. Separate provided facts, likely customer and buyer hypotheses, distribution opportunities, and three questions to validate. Never guess revenue, traction, funding or founders."
@@ -15,6 +16,7 @@ export async function analyze(req,env,send=fetch){
     context[key]=String(body.company[key]??"").slice(0,300);
   }
   if(typeof body.evidence==="string")context.evidence=body.evidence.trim().slice(0,4000);
+  if(body.task==="proposal" && !context.evidence)return reply({error:"Add a public observation first."},400);
   if(body.task==="founder" && !context.evidence)return reply({error:"Paste a public founder bio first."},400);
   const model=env.GEMINI_MODEL || "gemini-3.1-flash-lite";
   if(!/^gemini-[a-z0-9.-]+$/.test(model))return reply({error:"Invalid model ID."},400);
