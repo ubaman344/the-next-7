@@ -1,3 +1,4 @@
+import { Outreach } from "./Outreach";
 import { Listings } from "./Listings";
 import { Investors } from "./Investors";
 import { useSyncExternalStore } from "react";
@@ -27,7 +28,7 @@ function App() {
           {page === "saved" ? (
             <><h2>Saved startups</h2><Listings savedOnly /></>
           ) : page === "outreach" ? (
-            <><h2>Outreach</h2><p>Your proposals and follow-ups will appear here.</p></>
+            <Outreach />
           ) : (
             <Investors />
           )}

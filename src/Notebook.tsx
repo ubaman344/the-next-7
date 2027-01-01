@@ -12,7 +12,7 @@ export function Notebook({ row }: { row: Company }) {
   function update(next: Notes) {
     setNotes(next);
     try {
-      localStorage.setItem(key, JSON.stringify({...next, name: row.name, id: row.id}));
+      localStorage.setItem(key, JSON.stringify({...JSON.parse(localStorage.getItem(key) ?? "{}"), ...next, name: row.name, id: row.id}));
       setNotice("Saved in this browser.");
     } catch {
       setNotice("Could not save. Copy your notes before closing.");

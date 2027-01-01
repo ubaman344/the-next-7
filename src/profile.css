@@ -16,3 +16,6 @@
 .notebook details { border-top: 1px solid var(--line); margin-top: .8rem; }
 .notebook summary { cursor: pointer; color: var(--action); font-weight: 650; padding: .9rem 0; }
 .notebook button { margin: .5rem .5rem 0 0; }
+.pipeline > input { margin: 1rem 0; }
+.pipeline article { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--rule); }
+.pipeline h3 { margin-right: auto; overflow-wrap: anywhere; }

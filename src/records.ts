@@ -17,3 +17,18 @@ export function readNotes(key: string): Notes {
   }
   return result;
 }
+
+export const stages = ["Researching", "Ready", "Contacted", "Replied", "Meeting", "Closed"];
+export function pipeline(storage: Storage) {
+  const entries: {key: string; name: string; stage: string}[] = [];
+  for (let i = 0; i < storage.length; i++) {
+    const key = storage.key(i);
+    if (!key?.startsWith(prefix)) continue;
+    try {
+      const data = JSON.parse(storage.getItem(key) ?? "{}");
+      if (typeof data.name !== "string") continue;
+      entries.push({key, name: data.name, stage: stages.includes(data.stage) ? data.stage : stages[0]});
+    } catch { continue; }
+  }
+  return entries;
+}
