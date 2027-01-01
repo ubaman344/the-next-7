@@ -20,14 +20,16 @@ export function readNotes(key: string): Notes {
 
 export const stages = ["Researching", "Ready", "Contacted", "Replied", "Meeting", "Closed"];
 export function pipeline(storage: Storage) {
-  const entries: {key: string; name: string; stage: string; due: string; id: number; slug: string}[] = [];
+  const entries: {founders:string[]; key: string; name: string; stage: string; due: string; id: number; slug: string}[] = [];
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
     if (!key?.startsWith(prefix)) continue;
     try {
       const data = JSON.parse(storage.getItem(key) ?? "{}");
       if (typeof data.name !== "string") continue;
-      entries.push({key, id: data.id, slug: "yc-" + data.id, due: typeof data.due === "string" ? data.due : "", name: data.name, stage: stages.includes(data.stage) ? data.stage : stages[0]});
+      const founders=[...new Set<string>([data.founder,...(Array.isArray(data.founders)?data.founders.map((p:{name?:string})=>p?.name):[])]
+        .filter(n=>typeof n==="string" && n.trim()).map(n=>n.trim()))];
+      entries.push({founders,key, id: data.id, slug: "yc-" + data.id, due: typeof data.due === "string" ? data.due : "", name: data.name, stage: stages.includes(data.stage) ? data.stage : stages[0]});
     } catch { continue; }
   }
   return entries.sort((a,b) => (a.due || "9999").localeCompare(b.due || "9999"));

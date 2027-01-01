@@ -11,3 +11,7 @@ test("follow-ups include today and overdue, exclude closed and undated records",
   for(const [due,stage,expected] of [["","Ready",false],[today,"Ready",true],["2027-01-01","Replied",true],[today,"Closed",false],["2027-01-03","Meeting",false]])
     assert.equal(dueNow({due,stage},today),expected);
 });
+test("combine founder notes and reviewed records without duplicate names",()=>{
+  const storage={length:1,key:()=>"tn7:notes:2",getItem:()=>JSON.stringify({name:"Demo",founder:"Lee",founders:[null,{name:"Lee"},{name:" Jo "}]})};
+  assert.deepEqual(pipeline(storage)[0].founders,["Lee","Jo"]);
+});
