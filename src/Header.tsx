@@ -10,7 +10,7 @@ export const pages = {
 
 export type Page = keyof typeof pages;
 
-export function Header({ current }: { current: Page }) {
+export function Header({ current }: { current: Page | "research" }) {
   return (
     <header className="site-header">
       <a className="brand" href="#home">

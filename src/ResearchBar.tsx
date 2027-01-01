@@ -1,6 +1,4 @@
-import { ResearchPreview } from "./ResearchPreview";
-import { parseRequest } from "./request";
-import { useDirectory } from "./directory";
+import { parseRequest, researchHash } from "./request";
 import { useState } from "react";
 import "./research.css";
 
@@ -9,13 +7,13 @@ const example = "Research the first 5 startups from YC Winter 2026";
 export function ResearchBar() {
   const [request, setRequest] = useState<ReturnType<typeof parseRequest>>();
 
-  const feed = useDirectory(request?.period ?? "", !!request);
+
   return (
     <form className="research" role="search" aria-label="Startup research"
       onSubmit={(event) => {
         event.preventDefault();
         const prompt = new FormData(event.currentTarget).get("prompt");
-        setRequest(parseRequest(String(prompt)));
+        const parsed = parseRequest(String(prompt)); if(parsed) location.hash=researchHash(parsed); else setRequest(null);
       }}>
       <div className="research-bar">
         <svg className="sparkle" viewBox="0 0 36 36" fill="none" aria-hidden="true">
@@ -38,13 +36,6 @@ export function ResearchBar() {
         </button>
       </div>
       <p role="status">{request === null && "Try “Research the first 5 startups from YC Winter 2026” or “YC W26, companies 2–4”. Free-form AI research is not connected yet."}</p>
-      {request && <>
-        {feed.loading ? <p role="status">Loading YC companies…</p> :
-          feed.failed ? <button type="button" onClick={feed.retry}>Batch unavailable · Retry</button> :
-          <ResearchPreview rows={feed.rows}
-          start={request.start} end={request.end} />}
-        <button type="button" className="close-preview" onClick={() => setRequest(undefined)}>Close preview</button>
-      </>}
     </form>
   );
 }

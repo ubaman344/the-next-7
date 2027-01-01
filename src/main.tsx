@@ -1,3 +1,5 @@
+import { Results } from "./Results";
+import { readResearch } from "./request";
 import { Outreach } from "./Outreach";
 import { Listings } from "./Listings";
 import { Investors } from "./Investors";
@@ -18,7 +20,13 @@ function currentPage(): Page {
 }
 
 function App() {
-  const page = useSyncExternalStore(subscribe, currentPage);
+  const hash = useSyncExternalStore(subscribe, () => location.hash);
+  const page = currentPage();
+  const request = readResearch(hash);
+  if(hash.startsWith("#research/"))return <>
+    <Header current="research"/>
+    <main>{request ? <Results key={hash} request={request}/> : <p>Invalid research link. <a href="#home">New search</a></p>}</main>
+  </>;
   return (
     <>
       <Header current={page} />
