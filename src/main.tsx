@@ -1,3 +1,4 @@
+import { Listings } from "./Listings";
 import { Investors } from "./Investors";
 import { useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
@@ -24,7 +25,7 @@ function App() {
         {page === "home" && <Greeting />}
         <section aria-live="polite">
           {page === "saved" ? (
-            <><h2>Saved startups</h2><p>Your bookmarked startups will appear here.</p></>
+            <><h2>Saved startups</h2><Listings savedOnly /></>
           ) : page === "outreach" ? (
             <><h2>Outreach</h2><p>Your proposals and follow-ups will appear here.</p></>
           ) : (

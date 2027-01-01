@@ -22,3 +22,20 @@ Run `npm run build` to type-check and create the static site in `dist/`.
 ## Investor artwork
 
 The selector uses SVG marks from the official websites of [Y Combinator](https://www.ycombinator.com/), [Antler](https://www.antler.co/), [Andreessen Horowitz](https://a16z.com/) and [Techstars](https://www.techstars.com/). The marks identify the respective organizations. They remain the property of their owners and do not imply endorsement.
+
+## Sample listings
+
+The six entries in src/startups.ts are a static selection, not a synced directory.
+Descriptions and industry labels are editorial. Team sizes and locations are snapshots
+from public profiles and can change. Bookmarks are stored by domain in localStorage
+on the current browser and origin. The icons in public/startups come from each
+company website and belong to their respective owners.
+
+| Company and icon source | Public profile |
+| --- | --- |
+| [Turnstone](https://turnstone.bot) | [YC](https://www.ycombinator.com/companies/turnstone) |
+| [Polymath](https://polymathlabs.ai) | [YC](https://www.ycombinator.com/companies/polymath) |
+| [Autumn](https://autumn.ai) | [YC](https://www.ycombinator.com/companies/autumn-ai) |
+| [Ashr](https://ashr.io) | [YC](https://www.ycombinator.com/companies/ashr) |
+| [Cofia](https://cofia.ai) | [YC](https://www.ycombinator.com/companies/cofia) |
+| [Aemon](https://aemon.ai) | [YC](https://www.ycombinator.com/companies/aemon) |

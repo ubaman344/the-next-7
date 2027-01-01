@@ -1,3 +1,5 @@
+import { Listings } from "./Listings";
+import { matchingStartups } from "./startups";
 import { useState } from "react";
 import "./filters.css";
 
@@ -18,6 +20,7 @@ export function Filters({ investor }: { investor: string }) {
   const count = [location.trim(), team, status].filter(Boolean).length;
   const criteria = [period, industry, location.trim(), team && team + " people", status]
     .filter(Boolean).join(", ");
+  const rows = matchingStartups({ investor, period, industry, location, team, status });
   const prompt = "Research the first 5 startups from " + investor +
     (criteria ? " matching " + criteria : "") + ".";
 
@@ -73,6 +76,7 @@ export function Filters({ investor }: { investor: string }) {
         <p>{prompt}</p>
         <p className="metadata">Startup data and AI research are not connected yet.</p>
       </div>
+      <Listings key={JSON.stringify([period, industry, location, team, status])} rows={rows} />
     </section>
   );
 }
