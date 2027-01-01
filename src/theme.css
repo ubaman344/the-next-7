@@ -1,0 +1,89 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/playfair-display";
+
+:root {
+  color-scheme: light;
+  --canvas: #f4fbf9;
+  --surface: #fff;
+  --hero: #003e1f;
+  --heading: #002c19;
+  --ink: #101110;
+  --muted: #464b48;
+  --metadata: #235c36;
+  --toolbar: #def5e9;
+  --selected: #01481c;
+  --action: #025915;
+  --accent: #188b24;
+  --rule: #80cea3;
+  --outline: #278244;
+  --line: #c6d6ce;
+  --serif: "Playfair Display Variable", Georgia, serif;
+  --sans: "Inter Variable", Arial, sans-serif;
+  --gutter: clamp(1rem, 3.5vw, 3rem);
+  --radius: 0.75rem;
+  --control-height: 3rem;
+  font: 400 100%/1.5 var(--sans);
+  color: var(--ink);
+  background: var(--canvas);
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+body, h1, h2, h3, p { margin: 0; }
+main { max-width: 80rem; margin: auto; padding: var(--gutter); }
+.brand, h3 { font: 800 clamp(1.4rem, 3.55vw, 2.375rem)/1.2 var(--sans); letter-spacing: -.02em; }
+.hero {
+  background: var(--hero);
+  color: var(--surface);
+  border-radius: 1.25rem;
+  margin-block: 2rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+.eyebrow {
+  font: 600 clamp(.75rem, 1.5vw, 1rem)/1.5 var(--sans);
+  letter-spacing: .24em;
+  text-transform: uppercase;
+}
+h1 {
+  font: 500 clamp(2.25rem, 6.85vw, 4.5rem)/1.04 var(--serif);
+  letter-spacing: -.02em;
+}
+h2 {
+  font: 650 clamp(2rem, 7.4vw, 5rem)/1.12 var(--serif);
+  letter-spacing: -.025em;
+  color: var(--heading);
+  margin-bottom: 1.5rem;
+}
+.description { font: 400 clamp(1.125rem, 2.25vw, 1.5rem)/1.4 var(--serif); }
+.metadata { color: var(--metadata); font-size: 1rem; }
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  background: var(--toolbar);
+  padding: 1rem;
+  border-radius: 1rem;
+}
+button, select, input {
+  color: inherit;
+  font: inherit;
+  min-height: var(--control-height);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: .6rem 1rem;
+  max-width: 100%;
+}
+button, select { cursor: pointer; }
+button { font-weight: 600; border-color: var(--outline); }
+button.primary { background: var(--action); color: white; }
+button[aria-pressed="true"] { background: var(--selected); color: white; }
+button:enabled:hover { background: var(--toolbar); color: var(--heading); }
+button.primary:enabled:hover, button[aria-pressed="true"]:enabled:hover {
+  background: var(--hero);
+  color: white;
+}
+button:disabled { opacity: .6; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+.hero :focus-visible { outline-color: white; }
