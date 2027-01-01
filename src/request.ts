@@ -28,3 +28,14 @@ export function parseRequest(input: string) {
 export function selectRange<T>(rows: T[], start: number, end: number) {
   return rows.slice(start - 1, end);
 }
+
+export type ResearchRange = NonNullable<ReturnType<typeof parseRequest>>;
+
+export function researchHash({period,start,end}:ResearchRange) {
+  return "#research/"+period.replace(" ","-")+"/"+start+"-"+end;
+}
+
+export function readResearch(hash:string) {
+  const match=/^#research\/(Winter|Summer|Spring|Fall)-(20\d\d)\/(\d+)-(\d+)$/.exec(hash);
+  return match && parseRequest("YC "+match[1]+" "+match[2]+", "+match[3]+"-"+match[4]);
+}
