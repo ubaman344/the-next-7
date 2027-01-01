@@ -5,7 +5,7 @@ import { Founders } from "./Founders";
 import { PrintReport } from "./PrintReport";
 import { useState } from "react";
 import type { Company } from "./yc";
-import { prefix } from "./records";
+import { readNotes, prefix } from "./records";
 
 export async function analyze(row: Company, task: string, evidence = "", selection?: Company[]) {
   const res = await fetch("/api/analyze", {
@@ -124,6 +124,15 @@ export function Analysis({ row }: { row: Company }) {
         <p>Add any public launch notes, pricing or onboarding observations to improve the comparison.</p>
       </div>}
       {task==="messages" && <p>Review the proposal text below before sending it to Gemini. No messages are sent to founders.</p>}
+      {task==="proposal" && <button type="button" disabled={busy} onClick={()=>{
+        try{
+          const notes=readNotes(key);
+          if(!notes.observation.trim())return setError("Add a verified observation in Research notes below first.");
+          if((evidence || experiment || plan["Target buyer"]) && !confirm("Replace observation, buyer and experiment with your saved research notes?"))return;
+          setEvidence(notes.observation);setExperiment(notes.experiment);
+          setPlan({...plan,"Target buyer":notes.audience});setError("");
+        }catch{setError("Could not read local notes.");}
+      }}>Load observation, buyer and experiment from notes</button>}
       {task==="proposal" && recipient && <div>
         <strong>Recipient evidence shared with Gemini</strong>
         <p className="report">{recipient}</p>
