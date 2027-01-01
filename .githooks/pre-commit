@@ -1,2 +1,2 @@
-#!/bin/sh
-exec node scripts/check-private.mjs
+#!/usr/bin/env node
+import('../scripts/check-private.mjs').catch(error => { console.error(error.message); process.exitCode = 1; });
