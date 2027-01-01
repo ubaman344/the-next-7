@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import "./theme.css";
+import { Greeting } from "./GreetingPanel";
 import { Header, type Page } from "./Header";
 
 function subscribe(update: () => void) {
@@ -19,11 +20,7 @@ function App() {
     <>
       <Header current={page} />
       <main>
-        {page === "home" && (
-          <section className="hero">
-            <h1>Good morning,<br />Aman.</h1>
-          </section>
-        )}
+        {page === "home" && <Greeting />}
         <section aria-live="polite">
           {page === "saved" ? (
             <><h2>Saved startups</h2><p>Your bookmarked startups will appear here.</p></>
