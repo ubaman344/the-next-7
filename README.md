@@ -64,3 +64,12 @@ This static build is public by default. The AM avatar is decorative and provides
 no authentication. The YC directory loads on demand. Browser bookmarks do not
 move from localhost to the deployed site. Keep personal research and secrets out
 of the repository and client bundle.
+
+## Research and outreach
+
+Select a company name in Discover to open the profile. Notes and edited drafts
+are saved in this browser on this origin, without cloud backup. Saving any note
+adds the company to Outreach. Choose a stage and follow-up date there. Due by
+today includes overdue items and excludes Closed records. Dates use local time.
+No automatic messages or background alerts are sent. Templates rely on your
+notes. Verify claims and review the draft before sharing it.

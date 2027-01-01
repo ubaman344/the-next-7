@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { dueNow, pipeline } from "../src/records.ts";
+test("unrelated storage and damaged records are skipped, next follow-up comes first", () => {
+  const records = {"tn7:saved":"[]", "tn7:notes:1":"bad", "tn7:notes:2":'{"name":"B","id":2}', "tn7:notes:3":'{"name":"C","id":3,"due":"2027-01-02"}'};
+  const storage = {length:4, key:i=>Object.keys(records)[i], getItem:k=>records[k]};
+  assert.deepEqual(pipeline(storage).map(r=>r.name), ["C","B"]);
+});
+test("follow-ups include today and overdue, exclude closed and undated records", () => {
+  const today="2027-01-02";
+  for(const [due,stage,expected] of [["","Ready",false],[today,"Ready",true],["2027-01-01","Replied",true],[today,"Closed",false],["2027-01-03","Meeting",false]])
+    assert.equal(dueNow({due,stage},today),expected);
+});

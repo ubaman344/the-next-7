@@ -3,7 +3,7 @@ import { useState } from "react";
 import { blank, fields, prefix, readNotes, type Notes } from "./records";
 import type { Company } from "./yc";
 
-export function Notebook({ row }: { row: Company }) {
+export function Notebook({ row }: { row: Pick<Company, 'id' | 'name' | 'slug'> }) {
   const key = prefix + row.id;
   const [notes, setNotes] = useState(() => {
     try { return readNotes(key); } catch { return blank; }

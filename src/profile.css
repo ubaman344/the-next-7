@@ -19,3 +19,8 @@
 .pipeline > input { margin: 1rem 0; }
 .pipeline article { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--rule); }
 .pipeline h3 { margin-right: auto; overflow-wrap: anywhere; }
+.pipeline > button { margin-left: .75rem; }
+.pipeline details[open] { width: 100%; }
+.pipeline summary { cursor: pointer; color: var(--action); }
+.pipeline .notebook { max-width: 52rem; }
+.pipeline article > strong { color: var(--action); }
