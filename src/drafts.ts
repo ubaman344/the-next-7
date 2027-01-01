@@ -23,3 +23,17 @@ export function linkedin(name: string, notes: Notes) {
     "Open to connecting?",
   ].filter(Boolean).join(" ");
 }
+
+export function proposal(name: string, notes: Notes) {
+  if (![notes.audience, notes.observation, notes.experiment].every(value => value.trim())) return "";
+  return [
+    name + " | 30-day growth proposal",
+    "Prepared by Aman",
+    "Target customer\n" + notes.audience.trim(),
+    "Observation\n" + notes.observation.trim(),
+    "Days 1–7 · Establish the baseline\nAgree on an activation event and record the current share of signups who reach it within seven days.",
+    "Days 8–21 · Run one experiment\n" + notes.experiment.trim(),
+    "Days 22–30 · Evaluate\nCompare seven-day activation for exposed and baseline cohorts. Report cohort sizes, conversion rates and limitations before recommending a rollout.",
+    "Next step\nConfirm the target segment, activation event and experiment owner together.",
+  ].join("\n\n");
+}

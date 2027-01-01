@@ -1,4 +1,4 @@
-import { email, linkedin } from "./drafts";
+import { email, linkedin, proposal } from "./drafts";
 import { useState } from "react";
 import { blank, fields, prefix, readNotes, type Notes } from "./records";
 import type { Company } from "./yc";
@@ -18,6 +18,7 @@ export function Notebook({ row }: { row: Company }) {
       setNotice("Could not save. Copy your notes before closing.");
     }
   }
+  const plan = proposal(row.name, notes);
   return <section className="notebook">
     <h3>Research notes</h3>
     <small role="status">{notice}</small>
@@ -44,5 +45,20 @@ export function Notebook({ row }: { row: Company }) {
         }}>Rebuild from notes</button>}
       </details>;
     })}
+    <details>
+      <summary>30-day proposal</summary>
+      {!plan ? <p>Add an observation, target customer and experiment to prepare your proposal.</p> :
+        <>
+          <p style={{whiteSpace:"pre-line"}}>{plan}</p>
+          <button className="primary" onClick={() => {
+            const file = new Blob([plan], {type:"text/plain;charset=utf-8"});
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(file);
+            a.download = row.slug + "-proposal.txt";
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+          }}>Download proposal (.txt)</button>
+        </>}
+    </details>
   </section>;
 }

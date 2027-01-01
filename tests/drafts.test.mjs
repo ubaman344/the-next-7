@@ -14,3 +14,10 @@ test("LinkedIn uses the proposed experiment without private source notes", () =>
   assert.match(text, /guided demo/);
   assert.doesNotMatch(text, /private/);
 });
+import { proposal } from "../src/drafts.ts";
+test("proposal waits for notes and excludes private drafts", () => {
+  assert.equal(proposal("Acme", blank), "");
+  const plan = proposal("Acme", {...blank, audience:"Developers", experiment:"Run a lab", observation:"No sandbox", email:"internal"});
+  assert.match(plan, /Run a lab/);
+  assert.doesNotMatch(plan, /internal/);
+});
