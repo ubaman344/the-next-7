@@ -86,7 +86,7 @@ export function Analysis({ row }: { row: Company }) {
     </details>
     <div className="research-tools">
       <select aria-label="Report type" value={task} disabled={busy} onChange={e=>{setTask(e.target.value);setEvidence("");setError("");}}>
-        <option value="competitors">Competitor comparison</option><option value="proposal">Personalized proposal</option>
+        <option value="messages">Email and LinkedIn drafts</option><option value="competitors">Competitor comparison</option><option value="proposal">Personalized proposal</option>
         <option value="gtm">GTM opportunity analysis</option>
         <option value="team">Founder lookup · YC</option><option value="founder">Founder brief</option>
         {row.domain && <option value="site">Website conversion audit</option>}
@@ -111,6 +111,7 @@ export function Analysis({ row }: { row: Company }) {
         <p>{row.size ? "Team size reported" : "Team size unknown"} · {row.hiring ? "Hiring listed" : "Hiring unconfirmed"}</p>
         <p>Add any public launch notes, pricing or onboarding observations to improve the comparison.</p>
       </div>}
+      {task==="messages" && <p>Review the proposal text below before sending it to Gemini. No messages are sent to founders.</p>}
       {task==="proposal" && recipient && <div>
         <strong>Recipient evidence shared with Gemini</strong>
         <p className="report">{recipient}</p>
@@ -121,7 +122,7 @@ export function Analysis({ row }: { row: Company }) {
         <textarea rows={3} maxLength={1600} value={experiment} disabled={busy} onChange={e=>setExperiment(e.target.value)}/>
       </label>}
       {task==="team" ? <p>Ask Gemini to read the <a href={profile(row)} target="_blank" rel="noreferrer">YC company profile ↗</a>. Uses one request and URL context. Check names and roles against the original before using them. If unavailable, use Founder brief with public excerpts.</p> : task==="site" ? <p>Ask Gemini to read the public homepage of <strong>{row.domain}</strong>. Uses URL context and may consume additional input tokens.</p> :
-      <label className="evidence">{task==="founder" ? "Public founder bio and source" : task==="proposal" ? "Public proposal context" : "Public product details (optional)"}
+      <label className="evidence">{task==="messages" ? "Reviewed proposal" : task==="founder" ? "Public founder bio and source" : task==="proposal" ? "Public proposal context" : "Public product details (optional)"}
         <textarea maxLength={4000} rows={3} disabled={busy} value={evidence} onChange={e=>setEvidence(e.target.value)} />
         <small>Gemini receives directory facts, this text and any active report preferences. Use public information only.</small>
       </label>}
@@ -131,7 +132,7 @@ export function Analysis({ row }: { row: Company }) {
         <small>Company directory facts are also included.</small>
       </details>}
       {payload.length>4000 && <p role="alert">Shorten inputs by {payload.length-4000} characters.</p>}
-      <button className="primary" disabled={busy || payload.length>4000 || (task==="competitors" && !selected.length) || ((task==="founder" || task==="proposal") && !evidence.trim())} onClick={run}>
+      <button className="primary" disabled={busy || payload.length>4000 || (task==="competitors" && !selected.length) || ((task==="messages" || task==="founder" || task==="proposal") && !evidence.trim())} onClick={run}>
         {busy ? "Preparing…" : reports[task] ? "Regenerate with Gemini" : "Generate with Gemini"}
       </button>
     </div>
@@ -139,10 +140,10 @@ export function Analysis({ row }: { row: Company }) {
     {history[task] && <details><summary>Inputs · {new Date(history[task].date).toLocaleString()}</summary>
       <p className="report">{history[task].context || (task==="site" ? row.domain : "Directory facts only")}</p>
     </details>}
-    {reports[task] !== undefined && (task==="proposal" ?
-      <label className="evidence">Edit proposal
+    {reports[task] !== undefined && (task==="proposal" || task==="messages" ?
+      <label className="evidence">{task==="proposal"?"Edit proposal":"Edit outreach drafts"}
         <textarea disabled={busy} rows={14} value={reports[task]} onChange={e=>{
-          const next = {...reports,proposal:e.target.value};
+          const next = {...reports,[task]:e.target.value};
           setReports(next);
           try {
             const current=JSON.parse(localStorage.getItem(key)||"{}");
@@ -160,7 +161,10 @@ export function Analysis({ row }: { row: Company }) {
       }}>Continue to proposal</button>
       <small> Add a separate public observation before generating.</small>
     </details>}
-    {reports[task] && <PrintReport title={row.name + " · " + ({team:"YC founder lookup",competitors:"Competitor comparison",site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
+    {reports[task] && <PrintReport title={row.name + " · " + ({messages:"Outreach drafts",team:"YC founder lookup",competitors:"Competitor comparison",site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
+    {task==="proposal" && reports.proposal && <button type="button" disabled={busy} onClick={()=>{
+      setEvidence(reports.proposal);setTask("messages");setError("");
+    }}>Prepare email and LinkedIn drafts</button>}
     {task==="proposal" && versions.length>0 && <details>
       <summary>Previous proposals · {versions.length} of 5 kept on this device</summary>
       {versions.map(v=><details key={v.date}>

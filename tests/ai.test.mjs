@@ -80,3 +80,6 @@ test("proposal preserves selected evidence only and rejects truncated plans",asy
   });
   assert.equal(res.status,200);
 });
+test("outreach requires a reviewed proposal before spending quota",async()=>{
+  assert.equal((await analyze(request("messages"),env)).status,400);
+});
