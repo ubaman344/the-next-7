@@ -56,3 +56,15 @@ test("batch analysis does not pass missing team size as zero",async()=>{
   });
   assert.equal(result.status,200);
 });
+test("founder lookup sends only a YC URL and fails closed on wrong source",async()=>{
+  const req=()=>new Request("https://example.org",{method:"POST",body:JSON.stringify({task:"team",company:{name:"Acme",slug:"acme"},evidence:"PRIVATE"})});
+  const query=slug=>analyze(req(),env,async(_,init)=>{
+    assert.ok(!init.body.includes("PRIVATE"));
+    assert.ok(init.body.includes("https://www.ycombinator.com/companies/acme"));
+    return Response.json({candidates:[{content:{parts:[{text:"Founder"}]},urlContextMetadata:{urlMetadata:[{
+      retrievedUrl:"https://www.ycombinator.com/companies/"+slug,urlRetrievalStatus:"URL_RETRIEVAL_STATUS_SUCCESS"
+    }]}}]});
+  });
+  assert.equal((await query("wrong")).status,422);
+  assert.match((await (await query("acme")).json()).text,/YC profile:/);
+});
