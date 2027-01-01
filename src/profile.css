@@ -71,3 +71,5 @@
 .contact-log textarea {font:inherit; padding:.7rem; border-radius:.6rem; border:1px solid var(--line); resize:vertical;}
 .contact-log button {justify-self:start;}
 .lead-name p {font-size:.9rem; color:var(--metadata);}
+.contact-summary {margin-top:.35rem; font-size:.9rem; color:var(--heading);}
+.contact-log input,.contact-log select {min-width:0; width:100%;}

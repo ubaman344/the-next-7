@@ -56,3 +56,13 @@ test("backdating preserves latest contact, stage and due date",()=>{
 test("reject invalid and future contacts",()=>{
   for(const date of ["2027-02-29","2028-01-01",""])assert.throws(()=>recordContact({},{channel:"Email",date,note:""},new Date(2027,4,1)));
 });
+test("contact details preserve the stage and update reminders only when requested",()=>{
+  const now=new Date(2027,0,3);
+  const contact={date:"2027-01-02",channel:"Call",note:"Private",person:" Lee ",next:"Send outline",outcome:"Interested"};
+  const saved=recordContact({due:"2027-01-05",stage:"Ready"},contact,now);
+  assert.equal(saved.due,"2027-01-05");assert.equal(saved.lastContact.person,"Lee");
+  assert.equal(saved.lastContact.next,"Send outline");assert.equal(saved.lastContact.note,undefined);
+  assert.equal(recordContact(saved,{...contact,reminder:"2027-01-06"},now).due,"2027-01-06");
+  for(const patch of [{outcome:"invalid"},{reminder:"2027-02-30"},{date:"2027-01-01",reminder:"2027-01-10"}])
+    assert.throws(()=>recordContact(saved,{...contact,...patch},now));
+});

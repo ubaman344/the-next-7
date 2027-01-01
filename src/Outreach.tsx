@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Notebook } from "./Notebook";
-import { contactChannels, recordContact, type Contact, inWindow, changedRecord, localDay, workload, dueNow, pipeline, stages } from "./records";
+import { outcomes, contactChannels, recordContact, type Contact, inWindow, changedRecord, localDay, workload, dueNow, pipeline, stages } from "./records";
 
 export function Outreach() {
   const [windowName,setWindowName]=useState("");
@@ -65,7 +65,11 @@ export function Outreach() {
     {!visible.length && <p>{entries.length ? "No matches." : "Open a company in Discover to begin."}</p>}
     {visible.map(row => <article key={row.key}>
       <div className="lead-name"><h3>{row.name}</h3><small>{row.founders.join(" · ")}</small>
-        {row.lastContact && <p>Last contact · {row.lastContact.channel} · {row.lastContact.date}</p>}</div>
+        {row.lastContact && <p>Last contact · {row.lastContact.channel} · {row.lastContact.date}</p>}
+        {row.lastContact && <div className="contact-summary">
+          <strong>{[row.lastContact.person,row.lastContact.outcome].filter(Boolean).join(" · ")}</strong>
+          {row.lastContact.next && <p>Next · {row.lastContact.next}</p>}
+        </div>}</div>
       <select aria-label={"Stage for " + row.name} value={row.stage} onChange={e => change(row.key,{stage:e.target.value})}>
         {stages.map(stage => <option key={stage}>{stage}</option>)}
       </select>
@@ -82,13 +86,23 @@ export function Outreach() {
           e.preventDefault();
           const form=e.currentTarget;
           const fields=new FormData(form);
-          if(change(row.key,{contact:{channel:String(fields.get("channel")),date:String(fields.get("date")),note:String(fields.get("note"))}})){
+          const reminder=String(fields.get("reminder")||"");
+          if(reminder && row.lastContact && String(fields.get("date"))<row.lastContact.date){
+            alert("Leave the follow-up date blank when logging an older interaction.");return;
+          }
+          if(reminder && row.due && reminder!==row.due && !confirm("Replace the existing follow-up on "+row.due+"?"))return;
+          if(change(row.key,{contact:{person:String(fields.get("person")),outcome:String(fields.get("outcome")),next:String(fields.get("next")),reminder,channel:String(fields.get("channel")),date:String(fields.get("date")),note:String(fields.get("note"))}})){
             form.reset();form.closest("details")?.removeAttribute("open");
           }
         }}>
-          <p>Record an interaction that already happened. Stage and follow-up date stay unchanged.</p>
+          <p>Record an interaction that already happened. Stage stays unchanged. Leave the reminder blank to keep the current date.</p>
           <label>Channel<select name="channel">{contactChannels.map(c=><option key={c}>{c}</option>)}</select></label>
           <label>Contact date<input name="date" type="date" required max={today} defaultValue={today}/></label>
+          <label>Person contacted<input name="person" maxLength={120} list={"people-"+row.id} placeholder="Choose a founder or type a name"/></label>
+          <datalist id={"people-"+row.id}>{row.founders.map(name=><option key={name} value={name}/>)}</datalist>
+          <label>Outcome<select name="outcome"><option value="">No outcome recorded</option>{outcomes.map(item=><option key={item}>{item}</option>)}</select></label>
+          <label>Next action<input name="next" maxLength={240} placeholder="Send the experiment outline"/></label>
+          {row.stage!=="Closed" && <label>Set follow-up date (optional)<input type="date" name="reminder" min={today}/></label>}
           <label>Conversation notes (optional)<textarea name="note" rows={2} maxLength={500}/></label>
           <button className="primary" type="submit">Save contact</button>
         </form>

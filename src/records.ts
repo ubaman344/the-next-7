@@ -20,7 +20,7 @@ export function readNotes(key: string): Notes {
 
 export const stages = ["Researching", "Ready", "Contacted", "Replied", "Meeting", "Closed"];
 export function pipeline(storage: Storage) {
-  const entries: {lastContact?:Pick<Contact,"channel"|"date">;events:{at:string;action:string}[];founders:string[]; key: string; name: string; stage: string; due: string; id: number; slug: string}[] = [];
+  const entries: {lastContact?:Omit<Contact,"note"|"reminder">;events:{at:string;action:string}[];founders:string[]; key: string; name: string; stage: string; due: string; id: number; slug: string}[] = [];
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
     if (!key?.startsWith(prefix)) continue;
@@ -78,7 +78,8 @@ export function inWindow(row:{stage:string;due:string},filter:string,today:strin
 }
 
 export const contactChannels=["Email","LinkedIn","Call","Meeting","Other"];
-export type Contact={channel:string;date:string;note:string};
+export const outcomes=["Awaiting reply","Interested","Meeting booked","Follow up later","Declined"];
+export type Contact={channel:string;date:string;note:string;person?:string;outcome?:string;next?:string;reminder?:string};
 export function recordContact(data:Record<string,unknown>,contact:Contact,now:Date){
   const {date,channel,note}=contact;
   const parsed=new Date(date+"T00:00:00Z");
@@ -86,8 +87,16 @@ export function recordContact(data:Record<string,unknown>,contact:Contact,now:Da
      parsed.toISOString().slice(0,10)!==date || date>localDay(now) || note.length>500)
     throw Error("Invalid contact");
   const events=Array.isArray(data.events)?data.events:[];
-  const action=[channel,date,note.trim()].filter(Boolean).join(" · ");
+  const {person="",next="",outcome="",reminder=""}=contact;
+  if(person.length>120 || next.length>240 || (outcome && !outcomes.includes(outcome)))throw Error("Invalid details");
+  if(reminder){
+    const day=new Date(reminder+"T00:00:00Z");
+    if(!Number.isFinite(+day) || day.toISOString().slice(0,10)!==reminder || reminder<localDay(now) || data.stage==="Closed")
+      throw Error("Invalid follow-up");
+  }
+  const action=[channel,date,person.trim(),outcome,note.trim(),next.trim() && "Next: "+next.trim(),reminder && "Follow-up: "+reminder].filter(Boolean).join(" · ");
   const last=data.lastContact as Contact|undefined;
-  return {...data,lastContact:last && last.date>date ? last : {channel,date},
+  if(reminder && last && last.date>date)throw Error("Older contact cannot change the current reminder");
+  return {...data,due:reminder || data.due,lastContact:last && last.date>date ? last : {channel,date,person:person.trim(),outcome,next:next.trim()},
     events:[{at:now.toISOString(),action},...events].slice(0,30)};
 }
