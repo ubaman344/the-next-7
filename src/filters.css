@@ -100,3 +100,4 @@
 @media (max-width: 63.999rem) {
   .lookup { grid-column: 1 / -1; grid-row: 1; }
 }
+.startup-filters .feed select { width: auto; margin-left: auto; min-height: 2.5rem; padding-block: .25rem; }

@@ -14,6 +14,7 @@ export function Filters({ investor }: { investor: string }) {
   const yc = investor === "Y Combinator" || investor === "all investors";
   const batches = useBatches(yc);
   const [period, setPeriod] = useState(yc ? "Winter 2026" : "");
+  const [order, setOrder] = useState("");
   const [query, setQuery] = useState("");
   const [industry, setIndustry] = useState("");
   const [location, setLocation] = useState("");
@@ -27,6 +28,9 @@ export function Filters({ investor }: { investor: string }) {
   const feed = useDirectory(period, yc);
   const rows = matchingStartups({ query, investor, period, industry, location, team, status }, feed.rows);
   const options = [...new Set([...industries, ...feed.rows.map(row => row.industry), industry])].filter(Boolean);
+  if (order === "name") rows.sort((a,b) => a.name.localeCompare(b.name));
+  if (order === "largest") rows.sort((a,b) => b.size - a.size);
+  if (order === "smallest") rows.sort((a,b) => (a.size || Infinity) - (b.size || Infinity));
   const prompt = "Research the first 5 startups from " + investor +
     (criteria ? " matching " + criteria : "") + ".";
 
@@ -90,9 +94,13 @@ export function Filters({ investor }: { investor: string }) {
         <>
           <div className="feed">
             <span>{rows.length} of {feed.rows.length} · <a href="https://github.com/yc-oss/api" target="_blank" rel="noreferrer">YC OSS</a> · Unofficial · Loaded {feed.time}</span>
+            <select aria-label="Sort companies" value={order} onChange={e => setOrder(e.target.value)}>
+              <option value="">Directory order</option><option value="name">Name A–Z</option>
+              <option value="smallest">Smallest teams</option><option value="largest">Largest teams</option>
+            </select>
             <button onClick={feed.retry}>Refresh</button>
           </div>
-          <Listings key={JSON.stringify([query.trim(), period, industry, location, team, status])} rows={rows} />
+          <Listings key={JSON.stringify([order, query.trim(), period, industry, location, team, status])} rows={rows} />
         </>}
     </section>
   );
