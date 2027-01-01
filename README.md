@@ -52,18 +52,29 @@ company website and belong to their respective owners.
 | [Cofia](https://cofia.ai) | [YC](https://www.ycombinator.com/companies/cofia) |
 | [Aemon](https://aemon.ai) | [YC](https://www.ycombinator.com/companies/aemon) |
 
-## Cloudflare Pages
+## Production on Cloudflare Workers
 
-Connect the GitHub repository to a Pages project using the main production branch.
-Leave the root directory at the repository root and the framework preset at None.
-Use `npm run build` as the build command and `dist` as the output directory.
-The build reads the Node version from `.node-version`. No API keys are required.
-Check the deployment log and production URL after pushing to main.
+Use the existing the-next-7 Worker connected to main. Build with npm run build,
+deploy with npx wrangler deploy. Set APP_PASSWORD (at least 24 random characters)
+and optional GEMINI_API_KEY as production Worker secrets before deploying.
+The Worker blocks access without APP_PASSWORD. Sign in via the Worker URL.
+Local Vite and a standalone static Pages deployment bypass this gate and cannot
+run these APIs. Do not publish dist separately. For local integration testing use
+npm run build and npx wrangler dev with a private .dev.vars file.
 
-This static build is public by default. The AM avatar is decorative and provides
-no authentication. The YC directory loads on demand. Browser bookmarks do not
-move from localhost to the deployed site. Keep personal research and secrets out
-of the repository and client bundle.
+Wrangler provisions the DB binding on deploy. Check Settings > Bindings for DB
+and record its database_id in wrangler.jsonc after provisioning if needed.
+The Worker initializes the workspace table on first use. AM > Save to cloud
+stores one versioned snapshot. Restore from cloud replaces local records.
+Save before changing devices. Download a backup first. A version conflict
+blocks an older save. No background merge or automatic backup occurs.
+Sign out ends the current browser session. Rotate APP_PASSWORD to invalidate
+all sessions. Local browser storage remains on the device.
+
+Gemini runs only on request. Override GEMINI_MODEL if needed. Use a free-tier
+project and check quotas in AI Studio. Use public evidence only. The model
+does not browse or verify founders. Check reports before using Print / Save
+as PDF. Select Save as PDF in the browser, A4, with browser headers off.
 
 ## Research and outreach
 

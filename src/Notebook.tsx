@@ -1,4 +1,5 @@
 import { email, linkedin, proposal } from "./drafts";
+import { PrintReport } from "./PrintReport";
 import { useState } from "react";
 import { blank, fields, prefix, readNotes, type Notes } from "./records";
 import type { Company } from "./yc";
@@ -50,6 +51,7 @@ export function Notebook({ row }: { row: Pick<Company, 'id' | 'name' | 'slug'> }
       {!plan ? <p>Add an observation, target customer and experiment to prepare your proposal.</p> :
         <>
           <p style={{whiteSpace:"pre-line"}}>{plan}</p>
+          <PrintReport title={row.name + " · Growth proposal"} text={plan} />
           <button className="primary" onClick={() => {
             const file = new Blob([plan], {type:"text/plain;charset=utf-8"});
             const a = document.createElement("a");

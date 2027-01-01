@@ -1,3 +1,4 @@
+import { PrintReport } from "./PrintReport";
 import { useState } from "react";
 import type { Company } from "./yc";
 import { prefix } from "./records";
@@ -71,5 +72,6 @@ export function Analysis({ row }: { row: Company }) {
           } catch { setError("Could not save edits. Copy the text before closing."); }
         }} />
       </label> : <p className="report">{reports[task]}</p>)}
+    {reports[task] && <PrintReport title={row.name + " · " + ({brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
   </section>;
 }
