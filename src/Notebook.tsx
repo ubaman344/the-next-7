@@ -1,3 +1,4 @@
+import { channels } from "./channels";
 import { email, linkedin, proposal } from "./drafts";
 import { PrintReport } from "./PrintReport";
 import { useState } from "react";
@@ -19,6 +20,7 @@ export function Notebook({ row }: { row: Pick<Company, 'id' | 'name' | 'slug'> }
       setNotice("Could not save. Copy your notes before closing.");
     }
   }
+  const [pending,setPending]=useState<ReturnType<typeof channels>>(null);
   const plan = proposal(row.name, notes);
   return <section className="notebook">
     <h3>Research notes</h3>
@@ -28,6 +30,22 @@ export function Notebook({ row }: { row: Pick<Company, 'id' | 'name' | 'slug'> }
         <textarea rows={field === "observation" ? 3 : 1} value={notes[field]}
           onChange={event => update({...notes, [field]: event.target.value})} />
       </label>)}
+    <button type="button" onClick={()=>{
+      try{
+        const pair=channels(JSON.parse(localStorage.getItem(key)||"{}").reports?.messages||"");
+        setPending(pair);
+        setNotice(pair?"Review both drafts below.":"Generate outreach drafts first. Use EMAIL: and LINKEDIN: on separate lines above each draft.");
+      }catch{setPending(null);setNotice("Cannot read saved outreach drafts.");}
+    }}>Preview saved AI drafts</button>
+    {pending && <div>
+      <strong>Email</strong><p className="report">{pending.email}</p>
+      <strong>LinkedIn · {Array.from(pending.linkedin).length} characters</strong><p className="report">{pending.linkedin}</p>
+      <button type="button" onClick={()=>{
+        if((notes.email || notes.linkedin) && !confirm("Replace both current outreach drafts with this preview?"))return;
+        update({...notes,...pending});setPending(null);
+      }}>Use both in outreach</button>
+      <button type="button" onClick={()=>setPending(null)}>Cancel</button>
+    </div>}
     {(["email", "linkedin"] as const).map(channel => {
       const generate = {email, linkedin}[channel];
       const text = notes[channel] || generate(row.name, notes);
