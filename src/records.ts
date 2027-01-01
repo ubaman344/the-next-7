@@ -63,3 +63,16 @@ export function followup(company:string,notes:Notes){
   return "Hi "+greeting+",\n\nI wanted to follow up on this idea for "+company+": "+notes.experiment.trim()+
     "\n\nWould a short outline of the test and how to measure it be useful?";
 }
+
+export function inWindow(row:{stage:string;due:string},filter:string,today:string,week:string){
+  if(!filter)return true;
+  if(row.stage==="Closed")return false;
+  switch(filter){
+    case "Open":return true;
+    case "Overdue":return !!row.due && row.due<today;
+    case "Due today":return row.due===today;
+    case "Next 7 days":return row.due>today && row.due<=week;
+    case "Unscheduled":return !row.due;
+    default:return dueNow(row,today);
+  }
+}

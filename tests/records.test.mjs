@@ -37,3 +37,10 @@ test("follow-ups require an experiment and exclude other notes",()=>{
   const text=followup("Demo",{...blank,founder:"Lee",experiment:"Offer a trial",email:"PRIVATE"});
   assert.ok(text.includes("Lee") && text.includes("Offer a trial") && !text.includes("PRIVATE"));
 });
+import {inWindow} from "../src/records.ts";
+test("next week excludes today and closed records, includes day seven",()=>{
+  const matches=(due,stage="Ready",filter="Next 7 days")=>inWindow({due,stage},filter,"2027-01-01","2027-01-08");
+  assert.ok(matches("2027-01-08") && !matches("2027-01-09") && !matches("2027-01-01"));
+  assert.ok(!matches("2027-01-02","Closed") && matches("","Ready","Unscheduled"));
+  assert.ok(matches("2027-01-01","Ready","Due today") && !matches("","Ready","Overdue"));
+});
