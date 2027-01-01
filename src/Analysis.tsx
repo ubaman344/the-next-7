@@ -37,8 +37,10 @@ export function Analysis({ row }: { row: Company }) {
     setBusy(true); setError("");
     try {
       const input = task==="site" ? "" : evidence;
-      const result = await analyze(row,task,input);
-      const inputs = {...history,[task]:{date:new Date().toISOString(),context:input}};
+      const alternatives = task==="competitors" ? selected : undefined;
+      const result = await analyze(row,task,input,alternatives);
+      const summary = alternatives?.map(p=>p.name+" · "+p.domain).join("\n");
+      const inputs = {...history,[task]:{date:new Date().toISOString(),context:[summary,input].filter(Boolean).join("\n")}};
       setHistory(inputs);
       const updated = {...reports,[task]:result};
       setReports(updated);
@@ -61,12 +63,13 @@ export function Analysis({ row }: { row: Company }) {
     </details>
     <div className="research-tools">
       <select aria-label="Report type" value={task} disabled={busy} onChange={e=>{setTask(e.target.value);setEvidence("");setError("");}}>
-        <option value="proposal">Personalized proposal</option>
+        <option value="competitors">Competitor comparison</option><option value="proposal">Personalized proposal</option>
         <option value="gtm">GTM opportunity analysis</option>
         <option value="founder">Founder brief</option>
         {row.domain && <option value="site">Website conversion audit</option>}
         <option value="brief">Market brief</option>
       </select>
+      {task==="competitors" && <p>{selected.length ? "Comparing with "+selected.map(p=>p.name).join(", ") : "Choose companies under Potential competitors above."}</p>}
       {task==="gtm" && <div>
         <strong>Evidence check</strong>
         <p>{row.size ? "Team size reported" : "Team size unknown"} · {row.hiring ? "Hiring listed" : "Hiring unconfirmed"}</p>
@@ -78,7 +81,7 @@ export function Analysis({ row }: { row: Company }) {
         <textarea maxLength={4000} rows={3} disabled={busy} value={evidence} onChange={e=>setEvidence(e.target.value)} />
         <small>Only the directory facts and this box go to Gemini. Use public information only.</small>
       </label>}
-      <button className="primary" disabled={busy || ((task==="founder" || task==="proposal") && !evidence.trim())} onClick={run}>
+      <button className="primary" disabled={busy || (task==="competitors" && !selected.length) || ((task==="founder" || task==="proposal") && !evidence.trim())} onClick={run}>
         {busy ? "Preparing…" : reports[task] ? "Regenerate with Gemini" : "Generate with Gemini"}
       </button>
     </div>
@@ -97,6 +100,6 @@ export function Analysis({ row }: { row: Company }) {
           } catch { setError("Could not save edits. Copy the text before closing."); }
         }} />
       </label> : <p className="report">{reports[task]}</p>)}
-    {reports[task] && <PrintReport title={row.name + " · " + ({site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
+    {reports[task] && <PrintReport title={row.name + " · " + ({competitors:"Competitor comparison",site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
   </section>;
 }

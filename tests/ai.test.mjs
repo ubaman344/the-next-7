@@ -33,3 +33,15 @@ test("batch comparison caps selections and excludes internal fields",async()=>{
   assert.equal(JSON.parse(JSON.parse(body).contents[0].parts[0].text).length,5);
   assert.ok(!body.includes("private"));
 });
+test("competitor request retains focal company and filters selected details",async()=>{
+  const make=selection=>new Request("https://example.org",{method:"POST",body:JSON.stringify({task:"competitors",company:{name:"Focus"},selection})});
+  assert.equal((await analyze(make([]),env)).status,400);
+  const result=await analyze(make([{name:"Peer",notes:"PRIVATE"}]),env,async(_,init)=>{
+    const data=JSON.parse(JSON.parse(init.body).contents[0].parts[0].text);
+    assert.equal(data.name,"Focus");
+    assert.equal(data.selection[0].name,"Peer");
+    assert.ok(!init.body.includes("PRIVATE"));
+    return Response.json({candidates:[{content:{parts:[{text:"ok"}]}}]});
+  });
+  assert.equal(result.status,200);
+});
