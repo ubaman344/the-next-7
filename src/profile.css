@@ -40,3 +40,6 @@
 .proposal-fields { flex-basis:100%; min-width:0; }
 .proposal-fields input { width:100%; padding:.65rem; border:1px solid var(--line); border-radius:.5rem; font:inherit; }
 .proposal-fields > strong, .proposal-fields > label { display:block; margin-bottom:.65rem; }
+.team-review { margin-block:1rem; overflow-wrap:anywhere; }
+.team-review article { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1rem; margin-top:.6rem; }
+.team-review article p { margin:.4rem 0; color:var(--muted); }

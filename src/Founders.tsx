@@ -1,3 +1,4 @@
+import { candidates } from "./candidates";
 import { useState } from "react";
 import { prefix } from "./records";
 import { profile, type Company } from "./yc";
@@ -6,7 +7,7 @@ const labels = {name:"Name",role:"Role",source:"Public source URL",bio:"Public w
 import { founderEvidence, type Founder } from "./founderEvidence";
 const empty:Founder = {name:"",role:"",source:"",bio:"",date:""};
 
-export function Founders({row, useEvidence, target}:{row:Company; target:(text:string)=>void; useEvidence:(text:string)=>void}) {
+export function Founders({row, useEvidence, target,report}:{row:Company; report?:string; target:(text:string)=>void; useEvidence:(text:string)=>void}) {
   const key=prefix+row.id;
   const [people,setPeople]=useState<Founder[]>(()=>{
     try { return JSON.parse(localStorage.getItem(key)||"{}").founders || []; }
@@ -21,7 +22,19 @@ export function Founders({row, useEvidence, target}:{row:Company; target:(text:s
       setError("");
     } catch { setError("Changes could not be saved."); }
   }
-  return <details className="founders">
+  const suggestions=candidates(report||"");
+  return <>
+    {report && <section className="team-review">
+      <strong>Review founder matches</strong>
+      <p>Check against the <a href={profile(row)} target="_blank" rel="noreferrer">original YC listing ↗</a> before saving.</p>
+      {!suggestions.length && <p>No labeled matches. Check the full report below or add a founder manually.</p>}
+      {suggestions.map((person,i)=><article key={i}>
+        <strong>{person.name}</strong> · {person.role || "Role unknown"}
+        {person.work && <p>Reported work · {person.work}</p>}
+        {person.question && <p>Suggested question · {person.question}</p>}
+      </article>)}
+    </section>}
+    <details className="founders">
     <summary>Founders and sources ({people.length})</summary>
     <small>Keep professional facts with their source. Nothing here goes to Gemini until you choose evidence and generate a report.</small>
     {people.map((person,index)=><fieldset key={index}>
@@ -51,5 +64,5 @@ export function Founders({row, useEvidence, target}:{row:Company; target:(text:s
       try {const text=founderEvidence(people);setError("");useEvidence(text);}
       catch(e){setError((e as Error).message);}
     }}>Prepare founder brief</button>}
-  </details>;
+  </details></>;
 }
