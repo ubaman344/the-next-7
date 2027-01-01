@@ -1,4 +1,4 @@
-import { channels } from "./channels";
+import { channels, emailParts } from "./channels";
 import { ResearchPack } from "./ResearchPack";
 import { profile } from "./yc";
 import { PeerList } from "./PeerList";
@@ -60,6 +60,7 @@ export function Analysis({ row }: { row: Company }) {
   const payload=task==="gtm" ? [constraints,evidence].filter(Boolean).join("\n") : task==="proposal" ?
     [evidence,"Sender: "+(sender.trim()||"Unsigned"),proof.trim() && "Sender experience: "+proof,constraints,recipient && "Reviewed recipient evidence:\n"+recipient,experiment.trim() && "Proposed experiment (hypothesis only): "+experiment].filter(Boolean).join("\n") : evidence;
   const pair=task==="messages" && channels(reports.messages||"");
+  const mail=pair && emailParts(pair.email);
   async function run() {
     if (reports[task] && !confirm("Replace the current report, including any edits?")) return;
     setBusy(true); setError("");
@@ -185,6 +186,7 @@ export function Analysis({ row }: { row: Company }) {
       <small> Add a separate public observation before generating.</small>
     </details>}
     {pair && <section className="draft-actions" key={reports.messages}>
+      {mail && <><CopyDraft label="subject" text={mail.subject}/><CopyDraft label="body" text={mail.body}/></>}
       <CopyDraft label="email" text={pair.email}/>
       <CopyDraft label="LinkedIn note" text={pair.linkedin}/>
       <small>{Array.from(pair.linkedin).length}/200 characters · {Array.from(pair.linkedin).length>200?"Shorten the note to meet your target.":"Within the writing target."}</small>

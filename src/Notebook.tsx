@@ -1,4 +1,4 @@
-import { channels } from "./channels";
+import { channels, emailParts } from "./channels";
 import { email, linkedin, proposal } from "./drafts";
 import { PrintReport } from "./PrintReport";
 import { useState } from "react";
@@ -49,6 +49,7 @@ export function Notebook({ row }: { row: Pick<Company, 'id' | 'name' | 'slug'> }
     {(["email", "linkedin"] as const).map(channel => {
       const generate = {email, linkedin}[channel];
       const text = notes[channel] || generate(row.name, notes);
+      const mail=channel==="email" && emailParts(text);
       return <details key={channel}>
         <summary>{channel === "email" ? "Email" : "LinkedIn"} draft</summary>
         <label>Review before sending · {text.length} characters
@@ -59,6 +60,10 @@ export function Notebook({ row }: { row: Pick<Company, 'id' | 'name' | 'slug'> }
           try { await navigator.clipboard.writeText(text); setNotice("Draft copied."); }
           catch { setNotice("Select the draft and copy it manually."); }
         }}>Copy draft</button>
+        {mail && (["subject","body"] as const).map(part=><button key={part} type="button" onClick={async()=>{
+          try{await navigator.clipboard.writeText(mail[part]);setNotice("Copied "+part+".");}
+          catch{setNotice("Select and copy the text manually.");}
+        }}>Copy {part}</button>)}
         {notes[channel] && <button onClick={() => {
           if (confirm("Replace your edited draft with the latest notes?")) update({...notes,[channel]:""});
         }}>Rebuild from notes</button>}
