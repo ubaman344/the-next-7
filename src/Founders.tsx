@@ -31,6 +31,9 @@ export function Founders({row, useEvidence, target,report}:{row:Company; report?
       {suggestions.map((person,i)=><article key={i}>
         <strong>{person.name}</strong> · {person.role || "Role unknown"}
         {person.work && <p>Reported work · {person.work}</p>}
+        <p>{["site:linkedin.com/in","founder interview"].map(term=>
+          <a key={term} href={"https://www.google.com/search?q="+encodeURIComponent('"'+person.name+'" '+row.name+" "+term)}
+            target="_blank" rel="noreferrer">{term.startsWith("site")?"Find LinkedIn profile ↗":"Find interviews ↗"}</a>)}</p>
         {people.some(p=>p.name.trim().toLowerCase()===person.name.toLowerCase()) ?
           <p>Already in Founders and sources</p> :
           <button type="button" onClick={()=>{
