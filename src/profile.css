@@ -77,3 +77,7 @@
 .saved-views summary {font-weight:600; margin-bottom:.5rem;}
 .saved-views > div {display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.5rem;}
 .saved-views button {max-width:100%; overflow-wrap:anywhere; white-space:normal;}
+.lead-selection {display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; padding:.8rem; margin:.6rem 0; background:var(--toolbar); border-radius:var(--radius);}
+.pipeline article.lead-picked {border-color:var(--action); box-shadow:inset 3px 0 var(--action);}
+.pipeline article > input[type=checkbox] {width:1.2rem; height:1.2rem; accent-color:var(--action);}
+.lead-selection input {max-width:100%;}

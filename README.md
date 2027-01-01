@@ -132,3 +132,7 @@ Log contact records an interaction locally. Contact dates cannot be in the futur
 Log contact can also record the person, outcome, next action and an optional follow-up. Backdated interactions remain in Activity. A blank reminder keeps the current date. Missing next action shows open companies with a logged interaction and no action on the latest one.
 
 Export visible CSV downloads the current filtered order, including the latest contact name and next action. Treat this file as private. It excludes notes, reports, drafts and activity history and cannot restore a workspace.
+
+Saved views store the search text, filters and sort order in this browser only. The default applies when opening Outreach. Deleting a view leaves lead records intact.
+
+Check individual leads or select all visible. Filter changes clear selections. Selected CSV follows current sort order. Bulk follow-up scheduling asks before replacing dates, skips closed leads and reports how many changes were saved. This creates local reminders only.

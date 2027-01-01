@@ -80,3 +80,18 @@ test("CSV protects formula-like names, escapes quotes and excludes private recor
   const csv=leadCsv([{name:" =1+1",stage:"Ready",events:["PRIVATE"],reports:"PRIVATE",lastContact:{person:'Lee, "Jo"',note:"PRIVATE"}}]);
   assert.ok(csv.includes("' =1+1") && csv.includes('Lee, ""Jo""') && !csv.includes("PRIVATE"));
 });
+import {selectedLeads,scheduleSelected} from "../src/records.ts";
+test("selection respects filtered order and excludes hidden leads",()=>{
+  const rows=[{key:"b"},{key:"a"}];
+  assert.deepEqual(selectedLeads(rows,["a","hidden","b"]),rows);
+});
+test("batch scheduling skips closed and changed dates while retaining notes",()=>{
+  const data={a:{note:"ok"},b:{stage:"Closed"},c:{due:"2027-01-09"}};
+  const store={getItem:k=>JSON.stringify(data[k]),setItem:(k,v)=>data[k]=JSON.parse(v)};
+  const rows=Object.keys(data).map(key=>({key,due:""}));
+  const now=new Date(2027,0,1);
+  assert.throws(()=>scheduleSelected(store,rows,"2026-01-01",now));
+  assert.equal(scheduleSelected(store,rows,"2027-01-05",now),1);
+  assert.equal(data.a.note,"ok");assert.equal(data.a.events.length,1);
+  assert.equal(data.c.due,"2027-01-09");assert.equal(data.b.due,undefined);
+});

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { readViews, putView, removeView, viewKey, type Views, type Filters } from "./views";
 import { Notebook } from "./Notebook";
-import { matchesLead, leadCsv, outcomes, contactChannels, recordContact, type Contact, inWindow, changedRecord, localDay, workload, dueNow, pipeline, stages } from "./records";
+import { selectedLeads, scheduleSelected, matchesLead, leadCsv, outcomes, contactChannels, recordContact, type Contact, inWindow, changedRecord, localDay, workload, dueNow, pipeline, stages } from "./records";
 
 export function Outreach() {
   const [views,setViews]=useState(readViews);
@@ -23,6 +23,10 @@ export function Outreach() {
   const [channel,setChannel]=useState(initial?.channel ?? "");
   const [stage,setStage]=useState(initial?.stage ?? "");
   const [query, setQuery] = useState(initial?.query ?? "");
+  const [keys,setKeys]=useState<string[]>([]);
+  const [date,setDate]=useState("");
+  const [notice,setNotice]=useState("");
+  useEffect(()=>{setKeys([]);setNotice("");},[query,stage,windowName,channel,missing,outcome]);
   const [error, setError] = useState(false);
   const [entries, setEntries] = useState(() => {
     try { return pipeline(localStorage); } catch { return null; }
@@ -56,8 +60,18 @@ export function Outreach() {
   if(sort==="Company")visible.sort((a,b)=>a.name.localeCompare(b.name));
   if(sort==="Stage")visible.sort((a,b)=>stages.indexOf(a.stage)-stages.indexOf(b.stage));
   if(sort==="Latest contact")visible.sort((a,b)=>(b.lastContact?.date||"").localeCompare(a.lastContact?.date||""));
-  function download(){
-    const href=URL.createObjectURL(new Blob(["\uFEFF",leadCsv(visible)],{type:"text/csv;charset=utf-8"}));
+  const selected=selectedLeads(visible,keys);
+  const eligible=selected.filter(r=>r.stage!=="Closed" && r.due!==date);
+  function schedule(){
+    if(!confirm("Set follow-up to "+date+" for "+eligible.length+" open companies? This replaces "+eligible.filter(r=>r.due).length+" existing dates."))return;
+    try{
+      const count=scheduleSelected(localStorage,eligible,date,new Date());
+      setEntries(pipeline(localStorage));setKeys([]);setDate("");
+      setNotice("Updated "+count+" of "+eligible.length+" follow-ups."+(count<eligible.length?" Review skipped records for changes or storage errors.":""));
+    }catch{setNotice("Check the date and browser storage.");}
+  }
+  function download(rows:typeof visible){
+    const href=URL.createObjectURL(new Blob(["\uFEFF",leadCsv(rows)],{type:"text/csv;charset=utf-8"}));
     const a=document.createElement("a");
     a.href=href;a.download="the-next-7-outreach-"+today+".csv";a.click();
     setTimeout(()=>URL.revokeObjectURL(href),1000);
@@ -103,11 +117,24 @@ export function Outreach() {
       Due by today ({entries.filter(row => dueNow(row,today)).length})
     </button>
     {(missing || outcome || channel || stage || query || windowName || sort!=="Due date") && <button onClick={()=>{setMissing(false);setOutcome("");setChannel("");setStage("");setQuery("");setWindowName("");setSort("Due date");}}>Clear filters</button>}
-      <button disabled={!visible.length} onClick={download} title="Includes names and next actions. Excludes notes and drafts.">Export visible CSV ({visible.length})</button>
+      <button disabled={!visible.length} onClick={()=>download(visible)} title="Includes names and next actions. Excludes notes and drafts.">Export visible CSV ({visible.length})</button>
     </div><p role="status">Showing {visible.length} of {entries.length}</p>
+    {!!visible.length && <div className="lead-selection">
+      <button onClick={()=>setKeys(visible.map(r=>r.key))}>Select all visible</button>
+      <strong>{selected.length} selected</strong>
+      {!!selected.length && <>
+        <button onClick={()=>setKeys([])}>Clear selection</button>
+        <button onClick={()=>download(selected)}>Export selected CSV</button>
+        <label>Follow up <input type="date" min={today} value={date} onChange={e=>setDate(e.target.value)}/></label>
+        <button disabled={!date || date<today || !eligible.length} onClick={schedule}>Schedule open leads ({eligible.length})</button>
+      </>}
+    </div>}
+    {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">Could not save your change.</p>}
     {!visible.length && <p>{entries.length ? "No matches." : "Open a company in Discover to begin."}</p>}
-    {visible.map(row => <article key={row.key}>
+    {visible.map(row => <article key={row.key} className={keys.includes(row.key)?"lead-picked":""}>
+      <input type="checkbox" aria-label={"Select "+row.name} checked={keys.includes(row.key)}
+        onChange={e=>setKeys(e.target.checked?[...keys,row.key]:keys.filter(k=>k!==row.key))}/>
       <div className="lead-name"><h3>{row.name}</h3><small>{row.founders.join(" · ")}</small>
         {row.lastContact && <p>Last contact · {row.lastContact.channel} · {row.lastContact.date}</p>}
         {row.lastContact && <div className="contact-summary">

@@ -120,3 +120,23 @@ export function leadCsv(rows:Lead[]){
     r.lastContact?.person,r.lastContact?.outcome,r.lastContact?.next])]
     .map(row=>row.map(quote).join(",")).join("\r\n");
 }
+
+export function selectedLeads<T extends {key:string}>(rows:T[],keys:string[]){
+  const wanted=new Set(keys);
+  return rows.filter(r=>wanted.has(r.key));
+}
+export function scheduleSelected(storage:Storage,rows:{key:string;due:string}[],date:string,now:Date){
+  const parsed=new Date(date+"T00:00:00Z");
+  if(!Number.isFinite(+parsed) || parsed.toISOString().slice(0,10)!==date || date<localDay(now))
+    throw Error("Choose today or a later date.");
+  let updated=0;
+  for(const row of rows){
+    try{
+      const data=JSON.parse(storage.getItem(row.key)||"null");
+      if(!data || data.stage==="Closed" || (data.due||"")!==row.due || row.due===date)continue;
+      storage.setItem(row.key,JSON.stringify(changedRecord(data,{due:date},now.toISOString())));
+      updated++;
+    }catch{continue;}
+  }
+  return updated;
+}
