@@ -20,7 +20,7 @@ export function readNotes(key: string): Notes {
 
 export const stages = ["Researching", "Ready", "Contacted", "Replied", "Meeting", "Closed"];
 export function pipeline(storage: Storage) {
-  const entries: {founders:string[]; key: string; name: string; stage: string; due: string; id: number; slug: string}[] = [];
+  const entries: {events:{at:string;action:string}[];founders:string[]; key: string; name: string; stage: string; due: string; id: number; slug: string}[] = [];
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
     if (!key?.startsWith(prefix)) continue;
@@ -29,7 +29,7 @@ export function pipeline(storage: Storage) {
       if (typeof data.name !== "string") continue;
       const founders=[...new Set<string>([data.founder,...(Array.isArray(data.founders)?data.founders.map((p:{name?:string})=>p?.name):[])]
         .filter(n=>typeof n==="string" && n.trim()).map(n=>n.trim()))];
-      entries.push({founders,key, id: data.id, slug: "yc-" + data.id, due: typeof data.due === "string" ? data.due : "", name: data.name, stage: stages.includes(data.stage) ? data.stage : stages[0]});
+      entries.push({events:Array.isArray(data.events)?data.events.filter((v:{action?:string;at?:string})=>typeof v?.action==="string" && typeof v.at==="string"):[],founders,key, id: data.id, slug: "yc-" + data.id, due: typeof data.due === "string" ? data.due : "", name: data.name, stage: stages.includes(data.stage) ? data.stage : stages[0]});
     } catch { continue; }
   }
   return entries.sort((a,b) => (a.due || "9999").localeCompare(b.due || "9999"));
@@ -48,4 +48,11 @@ export function workload(rows:{stage:string;due:string}[],today:string) {
 export function localDay(date:Date,offset=0){
   const day=new Date(date.getFullYear(),date.getMonth(),date.getDate()+offset,12);
   return [day.getFullYear(),String(day.getMonth()+1).padStart(2,"0"),String(day.getDate()).padStart(2,"0")].join("-");
+}
+
+export function changedRecord(data:Record<string,unknown>,patch:{stage?:string;due?:string},at:string){
+  const events=Array.isArray(data.events)?data.events:[];
+  const action=patch.stage && patch.stage!==(data.stage||stages[0]) ? "Stage · "+patch.stage :
+    patch.due!==undefined && patch.due!==(data.due||"") ? "Follow-up · "+(patch.due||"Cleared") : "";
+  return {...data,...patch,events:action?[{at,action},...events].slice(0,30):events};
 }

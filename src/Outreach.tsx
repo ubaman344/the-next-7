@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Notebook } from "./Notebook";
-import { localDay, workload, dueNow, pipeline, stages } from "./records";
+import { changedRecord, localDay, workload, dueNow, pipeline, stages } from "./records";
 
 export function Outreach() {
   const [onlyDue, setOnlyDue] = useState(false);
@@ -16,7 +16,7 @@ export function Outreach() {
     try {
       const data = JSON.parse(localStorage.getItem(key) ?? "null");
       if (!data) throw Error("Missing record");
-      localStorage.setItem(key, JSON.stringify({...data, ...patch}));
+      localStorage.setItem(key, JSON.stringify(changedRecord(data,patch,new Date().toISOString())));
       setEntries(pipeline(localStorage));
       setError(false);
     } catch { setError(true); }
@@ -55,6 +55,9 @@ export function Outreach() {
           onClick={()=>change(row.key,{due:localDay(new Date(),n)})}>{n===1?"Tomorrow":"In "+n+" days"}</button>)}
       </div>}
       {dueNow(row,today) && <strong>{row.due < today ? "Overdue" : "Due today"}</strong>}
+      {!!row.events.length && <details><summary>Activity ({row.events.length})</summary>
+        {row.events.map((event,i)=><p key={i}>{new Date(event.at).toLocaleString()} · {event.action}</p>)}
+      </details>}
       <details><summary>Notes and drafts</summary><Notebook row={row} onSaved={()=>setEntries(pipeline(localStorage))} /></details>
     </article>)}
   </section>;

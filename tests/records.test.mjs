@@ -25,3 +25,9 @@ test("local scheduling rolls over year end and leap days",()=>{
   assert.equal(localDay(new Date(2026,11,31,23),3),"2027-01-03");
   assert.equal(localDay(new Date(2024,1,28),1),"2024-02-29");
 });
+import {changedRecord} from "../src/records.ts";
+test("changing a due date preserves research and avoids duplicate events",()=>{
+  const r=changedRecord({reports:{team:"Jo"}},{due:"2027-01-02"},"2027-01-01");
+  assert.equal(changedRecord(r,{due:"2027-01-02"},"later").events.length,1);
+  assert.deepEqual(r.reports,{team:"Jo"});
+});
