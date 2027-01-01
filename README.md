@@ -97,3 +97,9 @@ Keep runtime secrets in Cloudflare. Never prefix a credential with VITE_.
 Run node scripts/check-private.mjs to inspect the Git index or add --history
 to check reachable versions. For a new clone enable the local check with
 git config --local core.hooksPath .githooks. This pattern check is not exhaustive.
+
+### Startup research
+
+Open a YC profile. Potential competitors loads the full YC directory on demand and ranks shared specialties locally. Pick up to three and choose Competitor comparison. Similarity does not establish direct competition.
+
+Founder briefs use public excerpts you supply. Website audits request Gemini URL context and require a successful retrieval signal. Review generated claims before outreach. Generation uses the configured Worker quota. Growth preferences are included in GTM requests. Reports and inputs persist in this browser. Print a research pack includes selected reports only, with directory references where available.

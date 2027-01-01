@@ -1,3 +1,5 @@
+import { ResearchPack } from "./ResearchPack";
+import { profile } from "./yc";
 import { PeerList } from "./PeerList";
 import { Founders } from "./Founders";
 import { PrintReport } from "./PrintReport";
@@ -22,7 +24,7 @@ export function Analysis({ row }: { row: Company }) {
     try { return JSON.parse(localStorage.getItem(key) || "{}").reports || {}; }
     catch { return {}; }
   });
-  const [history,setHistory] = useState<Record<string,{date:string; context:string}>>(()=>{
+  const [history,setHistory] = useState<Record<string,{date:string; context:string; references?:string[]}>>(()=>{
     try { return JSON.parse(localStorage.getItem(key)||"{}").reportInputs || {}; }
     catch { return {}; }
   });
@@ -44,7 +46,7 @@ export function Analysis({ row }: { row: Company }) {
       const alternatives = task==="competitors" ? selected : undefined;
       const result = await analyze(row,task,input,alternatives);
       const summary = alternatives?.map(p=>p.name+" · "+p.domain).join("\n");
-      const inputs = {...history,[task]:{date:new Date().toISOString(),context:[summary,input].filter(Boolean).join("\n")}};
+      const inputs = {...history,[task]:{date:new Date().toISOString(),references:alternatives?.map(p=>p.name+" · "+profile(p)),context:[summary,input].filter(Boolean).join("\n")}};
       setHistory(inputs);
       const updated = {...reports,[task]:result};
       setReports(updated);
@@ -124,5 +126,5 @@ export function Analysis({ row }: { row: Company }) {
       <small> Add a separate public observation before generating.</small>
     </details>}
     {reports[task] && <PrintReport title={row.name + " · " + ({competitors:"Competitor comparison",site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
-  </section>;
+    <ResearchPack row={row} reports={reports} history={history}/></section>;
 }
