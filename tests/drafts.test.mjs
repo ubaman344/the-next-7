@@ -8,3 +8,9 @@ test("draft only uses supplied observations", () => {
   assert.match(draft, /Hi Sam,/);
   assert.match(draft, /trial includes a sandbox/);
 });
+import { linkedin } from "../src/drafts.ts";
+test("LinkedIn uses the proposed experiment without private source notes", () => {
+  const text = linkedin("Acme", {...blank, source:"private",experiment:"Test a guided demo."});
+  assert.match(text, /guided demo/);
+  assert.doesNotMatch(text, /private/);
+});

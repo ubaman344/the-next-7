@@ -1,4 +1,4 @@
-import { email } from "./drafts";
+import { email, linkedin } from "./drafts";
 import { useState } from "react";
 import { blank, fields, prefix, readNotes, type Notes } from "./records";
 import type { Company } from "./yc";
@@ -26,13 +26,23 @@ export function Notebook({ row }: { row: Company }) {
         <textarea rows={field === "observation" ? 3 : 1} value={notes[field]}
           onChange={event => update({...notes, [field]: event.target.value})} />
       </label>)}
-    <details>
-      <summary>Email draft</summary>
-      <label>Review before sending
-        <textarea rows={9} value={notes.email || email(row.name, notes)}
-          onChange={e => update({...notes, email: e.target.value})} />
-      </label>
-      {notes.email && <button onClick={() => { if (confirm("Replace your edited draft with the latest notes?")) update({...notes,email:""}); }}>Rebuild from notes</button>}
-    </details>
+    {(["email", "linkedin"] as const).map(channel => {
+      const generate = {email, linkedin}[channel];
+      const text = notes[channel] || generate(row.name, notes);
+      return <details key={channel}>
+        <summary>{channel === "email" ? "Email" : "LinkedIn"} draft</summary>
+        <label>Review before sending · {text.length} characters
+          <textarea rows={channel === "email" ? 9 : 5} value={text}
+            onChange={e => update({...notes, [channel]: e.target.value})} />
+        </label>
+        <button onClick={async () => {
+          try { await navigator.clipboard.writeText(text); setNotice("Draft copied."); }
+          catch { setNotice("Select the draft and copy it manually."); }
+        }}>Copy draft</button>
+        {notes[channel] && <button onClick={() => {
+          if (confirm("Replace your edited draft with the latest notes?")) update({...notes,[channel]:""});
+        }}>Rebuild from notes</button>}
+      </details>;
+    })}
   </section>;
 }

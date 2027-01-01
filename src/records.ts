@@ -5,8 +5,8 @@ export const fields = {
   audience: "Target customer",
   experiment: "Proposed growth experiment",
 };
-export type Notes = Record<keyof typeof fields | "email", string>;
-export const blank: Notes = { founder:"", source:"", observation:"", audience:"", experiment:"", email:"" };
+export type Notes = Record<keyof typeof fields | "email" | "linkedin", string>;
+export const blank: Notes = { founder:"", source:"", observation:"", audience:"", experiment:"", email:"", linkedin:"" };
 export const prefix = "tn7:notes:";
 
 export function readNotes(key: string): Notes {

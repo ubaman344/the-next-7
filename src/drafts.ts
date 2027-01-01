@@ -14,3 +14,12 @@ export function email(name: string, notes: Notes) {
     "Best,\nAman",
   ].filter(Boolean).join("\n\n");
 }
+
+export function linkedin(name: string, notes: Notes) {
+  return [
+    "Hi " + (notes.founder.trim() || name + " team") + ", I’m Aman.",
+    notes.observation.trim(),
+    notes.experiment.trim() || "I’d love to learn how " + name + " brings new users on board.",
+    "Open to connecting?",
+  ].filter(Boolean).join(" ");
+}
