@@ -3,7 +3,7 @@ import { prefix } from "./records";
 import type { Company } from "./yc";
 
 const labels = {name:"Name",role:"Role",source:"Public source URL",bio:"Public work history or interview excerpt",date:"Checked on"};
-type Founder = Record<keyof typeof labels,string>;
+import { founderEvidence, type Founder } from "./founderEvidence";
 const empty:Founder = {name:"",role:"",source:"",bio:"",date:""};
 
 export function Founders({row, useEvidence}:{row:Company; useEvidence:(text:string)=>void}) {
@@ -37,6 +37,9 @@ export function Founders({row, useEvidence}:{row:Company; useEvidence:(text:stri
     </fieldset>)}
     {error && <p role="alert">{error}</p>}
     <button onClick={()=>save([...people,{...empty,date:new Date().toISOString().slice(0,10)}])}>Add founder</button>
-    {people.length>0 && <button onClick={()=>useEvidence(people.map(p=>Object.values(p).join(" · ")).join("\n"))}>Prepare founder brief</button>}
+    {people.length>0 && <button onClick={()=>{
+      try {const text=founderEvidence(people);setError("");useEvidence(text);}
+      catch(e){setError((e as Error).message);}
+    }}>Prepare founder brief</button>}
   </details>;
 }
