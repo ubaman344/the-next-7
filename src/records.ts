@@ -44,3 +44,8 @@ export function workload(rows:{stage:string;due:string}[],today:string) {
   return {open:open.length,late:open.filter(r=>r.due && r.due<today).length,
     today:open.filter(r=>r.due===today).length,unscheduled:open.filter(r=>!r.due).length};
 }
+
+export function localDay(date:Date,offset=0){
+  const day=new Date(date.getFullYear(),date.getMonth(),date.getDate()+offset,12);
+  return [day.getFullYear(),String(day.getMonth()+1).padStart(2,"0"),String(day.getDate()).padStart(2,"0")].join("-");
+}

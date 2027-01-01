@@ -20,3 +20,8 @@ test("workload skips closed leads and distinguishes overdue and due today",()=>{
   const rows=["","2026-01-01","2026-01-02","2026-01-03"].map(due=>({stage:"Ready",due}));
   assert.deepEqual(workload([...rows,{stage:"Closed",due:"2025-12-31"}],"2026-01-02"),{open:4,late:1,today:1,unscheduled:1});
 });
+import {localDay} from "../src/records.ts";
+test("local scheduling rolls over year end and leap days",()=>{
+  assert.equal(localDay(new Date(2026,11,31,23),3),"2027-01-03");
+  assert.equal(localDay(new Date(2024,1,28),1),"2024-02-29");
+});

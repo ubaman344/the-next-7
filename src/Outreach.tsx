@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Notebook } from "./Notebook";
-import { workload, dueNow, pipeline, stages } from "./records";
+import { localDay, workload, dueNow, pipeline, stages } from "./records";
 
 export function Outreach() {
   const [onlyDue, setOnlyDue] = useState(false);
   const now = new Date();
-  const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+  const today = localDay(now);
   const [stage,setStage]=useState("");
   const [query, setQuery] = useState("");
   const [error, setError] = useState(false);
@@ -50,6 +50,10 @@ export function Outreach() {
       </select>
       <label>Follow up <input type="date" value={row.due}
         onChange={e => change(row.key,{due:e.target.value})} /></label>
+      {row.stage!=="Closed" && <div className="quick-days">
+        {[1,3,7].map(n=><button key={n} title={localDay(now,n)} aria-label={"Follow up with "+row.name+" in "+n+" days"}
+          onClick={()=>change(row.key,{due:localDay(new Date(),n)})}>{n===1?"Tomorrow":"In "+n+" days"}</button>)}
+      </div>}
       {dueNow(row,today) && <strong>{row.due < today ? "Overdue" : "Due today"}</strong>}
       <details><summary>Notes and drafts</summary><Notebook row={row} onSaved={()=>setEntries(pipeline(localStorage))} /></details>
     </article>)}
