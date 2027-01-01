@@ -1,3 +1,4 @@
+import { Filters } from "./Filters";
 import { useState } from "react";
 import "./investors.css";
 
@@ -44,6 +45,7 @@ export function Investors() {
           </button>
         ))}
       </div>
+      <Filters key={selected} investor={investors.find(([key]) => key === selected)?.[1] ?? "all investors"} />
     </div>
   );
 }
