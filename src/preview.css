@@ -10,9 +10,6 @@
 .selection li { border-top: 1px solid var(--line); padding: .6rem 0; }
 .selection a { display: inline-block; margin: .4rem 1rem 0 0; color: var(--action); }
 .selection :focus-visible { outline-color: var(--action); }
-.hero:has(.selection) .mountain { height: min(18rem, 100%); }
-.hero:has(.selection)::after { top: 7rem; }
-.close-preview { margin-top: .5rem; color: var(--action); }
 .selection .report:not(:empty) {
   color: var(--heading);
   background: var(--canvas);
@@ -21,3 +18,18 @@
   border-radius: var(--radius);
   margin-block: 1rem;
 }
+.results-heading {
+  padding:clamp(1rem,2vw,2rem); border-radius:var(--radius);
+  background:var(--toolbar); color:var(--heading);
+}
+.results-heading a { color:var(--action); font-weight:600; }
+.results-heading h1 { margin:.7rem 0; font-size:clamp(2rem,4vw,3rem); line-height:1.15; outline:none; }
+.results .selection { padding:clamp(1rem,2vw,2rem); border:1px solid var(--line); }
+.results .selection > ol {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));
+  gap:.875rem; padding:0; margin:1rem 0; list-style-position:inside;
+}
+.results .selection > ol > li { padding:1rem; border:1px solid var(--line); border-radius:var(--radius); }
+.results li::marker { color:var(--metadata); font-weight:600; }
+.results .selection > ol > li > p { margin:.5rem 0; color:var(--muted); }
+.results > p { margin-block:1rem; }
