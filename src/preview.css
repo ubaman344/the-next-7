@@ -33,3 +33,5 @@
 .results li::marker { color:var(--metadata); font-weight:600; }
 .results .selection > ol > li > p { margin:.5rem 0; color:var(--muted); }
 .results > p { margin-block:1rem; }
+.selection > ol > li > h3 { display:inline; }
+.selection > ol > li > h3 .company-link { font-size:1.15rem; }

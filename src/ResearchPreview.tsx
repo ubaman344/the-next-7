@@ -1,3 +1,4 @@
+import { Profile } from "./Profile";
 import { BatchReport } from "./BatchReport";
 import { selectRange } from "./request";
 import { profile, type Company } from "./yc";
@@ -15,7 +16,8 @@ export function ResearchPreview({ rows, start = 1, end = 5 }: {
       {selected.length > 0 && <ol start={start}>
         {selected.map(row => (
           <li key={row.id}>
-            <strong>{row.name}</strong> · {row.industry}
+            <Profile row={row}/>
+            <p className="metadata">{row.industry} · {row.size ? "Team of "+row.size : "Team size unknown"}</p>
             <p>{row.description}</p>
             {row.site && <a href={row.site} target="_blank" rel="noopener noreferrer">Website ↗</a>}
             <a href={profile(row)}
