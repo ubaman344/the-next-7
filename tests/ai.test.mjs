@@ -68,3 +68,15 @@ test("founder lookup sends only a YC URL and fails closed on wrong source",async
   assert.equal((await query("wrong")).status,422);
   assert.match((await (await query("acme")).json()).text,/YC profile:/);
 });
+test("proposal preserves selected evidence only and rejects truncated plans",async()=>{
+  const make=evidence=>new Request("https://example.org",{method:"POST",body:JSON.stringify({
+    company:{name:"Acme",founders:["OTHER"]},task:"proposal",evidence
+  })});
+  for(const input of ["","x".repeat(4001)])assert.equal((await analyze(make(input),env)).status,400);
+  const res=await analyze(make("Sender: Lee\n[F1] Jo"),env,async(_,init)=>{
+    assert.ok(!init.body.includes("OTHER"));
+    assert.ok(init.body.includes("Sender: Lee") && init.body.includes("[F1] Jo"));
+    return Response.json({candidates:[{content:{parts:[{text:"draft"}]}}]});
+  });
+  assert.equal(res.status,200);
+});
