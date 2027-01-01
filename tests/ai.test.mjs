@@ -83,3 +83,11 @@ test("proposal preserves selected evidence only and rejects truncated plans",asy
 test("outreach requires a reviewed proposal before spending quota",async()=>{
   assert.equal((await analyze(request("messages"),env)).status,400);
 });
+test("outreach sends the reviewed proposal without private notes",async()=>{
+  const req=new Request("https://example.org",{method:"POST",body:JSON.stringify({company:{name:"Demo",notes:"PRIVATE"},task:"messages",evidence:"Sender: Aman"})});
+  const result=await analyze(req,env,async(_,init)=>{
+    assert.ok(init.body.includes("Sender: Aman") && !init.body.includes("PRIVATE"));
+    return Response.json({candidates:[{content:{parts:[{text:"draft"}]}}]});
+  });
+  assert.equal(result.status,200);
+});
