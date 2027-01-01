@@ -1,7 +1,7 @@
 .site-header {
   display: flex;
   align-items: center;
-  max-width: 80rem;
+  width: 100%;
   margin: auto;
   padding: .625rem var(--gutter);
   color: #080908;
@@ -51,4 +51,9 @@
     gap: .25rem;
     font-size: clamp(.875rem, 4vw, 1rem);
   }
+}
+@media (min-width: 64rem) {
+  .site-header { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .site-header nav { margin-left: 0; }
+  .site-header .brand { justify-self: start; }
 }

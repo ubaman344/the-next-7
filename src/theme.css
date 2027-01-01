@@ -19,7 +19,7 @@
   --line: #c6d6ce;
   --serif: "Playfair Display Variable", Georgia, serif;
   --sans: "Inter Variable", Arial, sans-serif;
-  --gutter: clamp(1rem, 3.5vw, 3rem);
+  --gutter: clamp(1rem, 2.25vw, 3rem);
   --radius: 0.75rem;
   --control-height: 3rem;
   font: 400 100%/1.5 var(--sans);
@@ -35,7 +35,7 @@
 
 * { box-sizing: border-box; }
 body, h1, h2, h3, p { margin: 0; }
-main { max-width: 80rem; margin: auto; padding: .75rem var(--gutter) 2rem; }
+main { width: 100%; margin: auto; padding: .75rem var(--gutter) 2rem; }
 .brand { font: 800 clamp(1.4rem, 3.55vw, 1.75rem)/1.2 var(--sans); letter-spacing: -.02em; }
 h3 { font: 800 1.375rem/1.2 var(--sans); letter-spacing: -.02em; }
 .hero {
