@@ -1,3 +1,4 @@
+import { Mountain } from "./Mountain";
 import { useEffect, useState } from "react";
 import { greetingAt } from "./greeting";
 
@@ -23,6 +24,7 @@ export function Greeting() {
   const { period, label } = greetingAt(now);
   return (
     <section className="hero">
+      <Mountain />
       <time className="eyebrow" dateTime={now.toISOString()}>{label}</time>
       <h1>Good {period},<br />Aman.</h1>
     </section>

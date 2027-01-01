@@ -1,0 +1,35 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.mountain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+  mask-image: linear-gradient(105deg, transparent 30%, black 58%);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 86%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  width: clamp(12px, 2.25vw, 24px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 14px #91ff4966;
+  background: radial-gradient(circle, #b4ff58 0%, #9bfc43 49%, #042712 55%);
+}
+@media (max-width: 45rem) {
+  .mountain {
+    top: 12%;
+    height: 88%;
+    mask-image: linear-gradient(115deg, transparent 52%, black 77%);
+  }
+  .hero::after { top: 50%; left: 90%; }
+}
