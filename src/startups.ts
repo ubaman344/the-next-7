@@ -17,7 +17,7 @@ export const startups = [
 
 type Criteria = {
   investor: string; period: string; industry: string;
-  location: string; team: string; status: string;
+  query?: string; location: string; team: string; status: string;
 };
 
 export function matchingStartups(filters: Criteria, rows: Company[] = startups) {
@@ -25,7 +25,9 @@ export function matchingStartups(filters: Criteria, rows: Company[] = startups) 
   const query = filters.location.trim().toLowerCase();
   return rows.filter(company => {
     const place = company.city === sf ? sf + " California United States USA" : company.city;
-    return (filters.investor === "all investors" || company.investor === filters.investor)
+    const text = [company.name, company.domain, company.description, company.industry].join(" ").toLowerCase();
+    return (!filters.query || text.includes(filters.query.trim().toLowerCase()))
+      && (filters.investor === "all investors" || company.investor === filters.investor)
       && company.period.endsWith(filters.period)
       && (!filters.industry || company.industry === filters.industry || company.tags?.some(tag => tag.toLowerCase() === filters.industry.toLowerCase()))
       && place.toLowerCase().includes(query)

@@ -19,3 +19,6 @@ test("industry, country, status and team range combine with year", () => {
   assert.equal(matchingStartups({...query, team: "201+"}).length, 0);
   assert.equal(matchingStartups({...query, status: "Public"}).length, 0);
 });
+test("company search matches partial domains and ignores casing", () => {
+  assert.deepEqual(matchingStartups({...filters, query:" TURNStone.bo "}).map(s=>s.name), ["Turnstone"]);
+});

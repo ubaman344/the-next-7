@@ -14,6 +14,7 @@ export function Filters({ investor }: { investor: string }) {
   const yc = investor === "Y Combinator" || investor === "all investors";
   const batches = useBatches(yc);
   const [period, setPeriod] = useState(yc ? "Winter 2026" : "");
+  const [query, setQuery] = useState("");
   const [industry, setIndustry] = useState("");
   const [location, setLocation] = useState("");
   const [team, setTeam] = useState("");
@@ -21,10 +22,10 @@ export function Filters({ investor }: { investor: string }) {
   const [expanded, setExpanded] = useState(false);
   const [preview, setPreview] = useState(false);
   const count = [location.trim(), team, status].filter(Boolean).length;
-  const criteria = [period, industry, location.trim(), team && team + " people", status]
+  const criteria = [query.trim(), period, industry, location.trim(), team && team + " people", status]
     .filter(Boolean).join(", ");
   const feed = useDirectory(period, yc);
-  const rows = matchingStartups({ investor, period, industry, location, team, status }, feed.rows);
+  const rows = matchingStartups({ query, investor, period, industry, location, team, status }, feed.rows);
   const options = [...new Set([...industries, ...feed.rows.map(row => row.industry), industry])].filter(Boolean);
   const prompt = "Research the first 5 startups from " + investor +
     (criteria ? " matching " + criteria : "") + ".";
@@ -47,6 +48,8 @@ export function Filters({ investor }: { investor: string }) {
           <option value="">All industries</option>
           {options.map(name => <option key={name} value={name}>{name}</option>)}
         </select>
+        <input className="lookup" type="search" value={query} onChange={e => setQuery(e.target.value)}
+          aria-label="Search companies" placeholder="Company, domain or topic" />
         <button className="filter-toggle" aria-expanded={expanded} aria-controls="advanced"
           onClick={() => setExpanded(!expanded)}>
           <svg viewBox="0 0 32 32" width="32" height="32" fill="var(--toolbar)"
@@ -89,7 +92,7 @@ export function Filters({ investor }: { investor: string }) {
             <span>{rows.length} of {feed.rows.length} · <a href="https://github.com/yc-oss/api" target="_blank" rel="noreferrer">YC OSS</a> · Unofficial · Loaded {feed.time}</span>
             <button onClick={feed.retry}>Refresh</button>
           </div>
-          <Listings key={JSON.stringify([period, industry, location, team, status])} rows={rows} />
+          <Listings key={JSON.stringify([query.trim(), period, industry, location, team, status])} rows={rows} />
         </>}
     </section>
   );

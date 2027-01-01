@@ -93,3 +93,10 @@
 @media (min-width: 23rem) and (max-width: 26rem) {
   .startup-filters .toolbar select { font-size: .9rem; }
 }
+.startup-filters .lookup { min-height: 44px; min-width: 0; width: 100%; }
+@media (min-width: 64rem) {
+  .startup-filters .toolbar { grid-template-columns: 12rem 13rem minmax(12rem, 1fr) auto 12rem; }
+}
+@media (max-width: 63.999rem) {
+  .lookup { grid-column: 1 / -1; grid-row: 1; }
+}
