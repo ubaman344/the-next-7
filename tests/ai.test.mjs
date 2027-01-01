@@ -45,3 +45,14 @@ test("competitor request retains focal company and filters selected details",asy
   });
   assert.equal(result.status,200);
 });
+test("batch analysis does not pass missing team size as zero",async()=>{
+  const req=new Request("https://example.org",{method:"POST",body:JSON.stringify({
+    task:"compare",company:{name:"A"},selection:[{name:"A",size:0},{name:"B",size:7}]
+  })});
+  const result=await analyze(req,env,async(_,init)=>{
+    const rows=JSON.parse(JSON.parse(init.body).contents[0].parts[0].text);
+    assert.deepEqual(rows.map(row=>row.size),["Not reported","7"]);
+    return Response.json({candidates:[{content:{parts:[{text:"ok"}]}}]});
+  });
+  assert.equal(result.status,200);
+});
