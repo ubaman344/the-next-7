@@ -20,6 +20,10 @@ export function Analysis({ row }: { row: Company }) {
     try { return JSON.parse(localStorage.getItem(key) || "{}").reports || {}; }
     catch { return {}; }
   });
+  const [history,setHistory] = useState<Record<string,{date:string; context:string}>>(()=>{
+    try { return JSON.parse(localStorage.getItem(key)||"{}").reportInputs || {}; }
+    catch { return {}; }
+  });
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
   const [evidence,setEvidence] = useState("");
@@ -28,11 +32,14 @@ export function Analysis({ row }: { row: Company }) {
     if (reports[task] && !confirm("Replace the current report, including any edits?")) return;
     setBusy(true); setError("");
     try {
-      const result = await analyze(row,task,evidence);
+      const input = task==="site" ? "" : evidence;
+      const result = await analyze(row,task,input);
+      const inputs = {...history,[task]:{date:new Date().toISOString(),context:input}};
+      setHistory(inputs);
       const updated = {...reports,[task]:result};
       setReports(updated);
       const current = JSON.parse(localStorage.getItem(key) || "{}");
-      localStorage.setItem(key,JSON.stringify({...current,id:row.id,name:row.name,reports:updated}));
+      localStorage.setItem(key,JSON.stringify({...current,id:row.id,name:row.name,reports:updated,reportInputs:inputs}));
     } catch(e) { setError(e instanceof Error ? e.message : "Unable to complete this request."); }
     finally { setBusy(false); }
   }
@@ -44,6 +51,7 @@ export function Analysis({ row }: { row: Company }) {
         <option value="proposal">Personalized proposal</option>
         <option value="gtm">GTM opportunity analysis</option>
         <option value="founder">Founder brief</option>
+        {row.domain && <option value="site">Website conversion audit</option>}
         <option value="brief">Market brief</option>
       </select>
       {task==="gtm" && <div>
@@ -52,15 +60,19 @@ export function Analysis({ row }: { row: Company }) {
         <p>Add any public launch notes, pricing or onboarding observations to improve the comparison.</p>
       </div>}
       {task==="proposal" && <p>Include a public observation, target audience and proposed experiment. Review the draft before sharing.</p>}
+      {task==="site" ? <p>Ask Gemini to read the public homepage of <strong>{row.domain}</strong>. Uses URL context and may consume additional input tokens.</p> :
       <label className="evidence">{task==="founder" ? "Public founder bio and source" : task==="proposal" ? "Public proposal context" : "Public product details (optional)"}
         <textarea maxLength={4000} rows={3} disabled={busy} value={evidence} onChange={e=>setEvidence(e.target.value)} />
         <small>Only the directory facts and this box go to Gemini. Use public information only.</small>
-      </label>
+      </label>}
       <button className="primary" disabled={busy || ((task==="founder" || task==="proposal") && !evidence.trim())} onClick={run}>
         {busy ? "Preparing…" : reports[task] ? "Regenerate with Gemini" : "Generate with Gemini"}
       </button>
     </div>
     {error && <p role="alert">{error}</p>}
+    {history[task] && <details><summary>Inputs · {new Date(history[task].date).toLocaleString()}</summary>
+      <p className="report">{history[task].context || (task==="site" ? row.domain : "Directory facts only")}</p>
+    </details>}
     {reports[task] !== undefined && (task==="proposal" ?
       <label className="evidence">Edit proposal
         <textarea rows={14} value={reports[task]} onChange={e=>{
@@ -72,6 +84,6 @@ export function Analysis({ row }: { row: Company }) {
           } catch { setError("Could not save edits. Copy the text before closing."); }
         }} />
       </label> : <p className="report">{reports[task]}</p>)}
-    {reports[task] && <PrintReport title={row.name + " · " + ({brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
+    {reports[task] && <PrintReport title={row.name + " · " + ({site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
   </section>;
 }
