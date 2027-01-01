@@ -12,7 +12,13 @@ export function retrieved(candidate,home) {
     try {
       const url=new URL(item.retrievedUrl);
       return item.urlRetrievalStatus==="URL_RETRIEVAL_STATUS_SUCCESS" &&
-        url.protocol==="https:" && url.hostname.replace(/^www\./,"")===new URL(home).hostname.replace(/^www\./,"");
+        url.protocol==="https:" && !url.port && !url.username && !url.password &&
+        (new URL(home).pathname==="/" || url.pathname.replace(/\/$/,"")===new URL(home).pathname) && url.hostname.replace(/^www\./,"")===new URL(home).hostname.replace(/^www\./,"");
     } catch { return false; }
   });
+}
+
+export function ycSource(slug) {
+  return typeof slug==="string" && /^[a-z0-9][a-z0-9-]{0,149}$/i.test(slug)
+    ? "https://www.ycombinator.com/companies/"+slug : null;
 }
