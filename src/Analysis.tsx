@@ -32,11 +32,14 @@ export function Analysis({ row }: { row: Company }) {
   const [task,setTask] = useState("brief");
   const [open,setOpen]=useState(false);
   const [selected,setSelected]=useState<Company[]>([]);
+  const [plan,setPlan]=useState({"Target buyer":"","Activation goal":"","My skills and channels":"","Time and budget":""});
+  const constraints=Object.entries(plan).filter(([,v])=>v.trim()).map(([k,v])=>k+": "+v).join("\n");
+  const payload=task==="gtm" ? [constraints,evidence].filter(Boolean).join("\n") : evidence;
   async function run() {
     if (reports[task] && !confirm("Replace the current report, including any edits?")) return;
     setBusy(true); setError("");
     try {
-      const input = task==="site" ? "" : evidence;
+      const input = task==="site" ? "" : payload;
       const alternatives = task==="competitors" ? selected : undefined;
       const result = await analyze(row,task,input,alternatives);
       const summary = alternatives?.map(p=>p.name+" · "+p.domain).join("\n");
@@ -71,7 +74,12 @@ export function Analysis({ row }: { row: Company }) {
       </select>
       {task==="competitors" && <p>{selected.length ? "Comparing with "+selected.map(p=>p.name).join(", ") : "Choose companies under Potential competitors above."}</p>}
       {task==="gtm" && <div>
-        <strong>Evidence check</strong>
+        <strong>Growth experiment preferences</strong>
+        {Object.entries(plan).map(([label,value])=><label key={label} className="evidence">{label}
+          <textarea rows={1} maxLength={140} disabled={busy} value={value}
+            onChange={e=>setPlan({...plan,[label]:e.target.value})}/>
+        </label>)}
+        <small>Optional. These preferences go to Gemini with this report.</small>
         <p>{row.size ? "Team size reported" : "Team size unknown"} · {row.hiring ? "Hiring listed" : "Hiring unconfirmed"}</p>
         <p>Add any public launch notes, pricing or onboarding observations to improve the comparison.</p>
       </div>}
@@ -79,9 +87,10 @@ export function Analysis({ row }: { row: Company }) {
       {task==="site" ? <p>Ask Gemini to read the public homepage of <strong>{row.domain}</strong>. Uses URL context and may consume additional input tokens.</p> :
       <label className="evidence">{task==="founder" ? "Public founder bio and source" : task==="proposal" ? "Public proposal context" : "Public product details (optional)"}
         <textarea maxLength={4000} rows={3} disabled={busy} value={evidence} onChange={e=>setEvidence(e.target.value)} />
-        <small>Only the directory facts and this box go to Gemini. Use public information only.</small>
+        <small>Gemini receives directory facts, this text and any active report preferences. Use public information only.</small>
       </label>}
-      <button className="primary" disabled={busy || (task==="competitors" && !selected.length) || ((task==="founder" || task==="proposal") && !evidence.trim())} onClick={run}>
+      {payload.length>4000 && <p role="alert">Shorten inputs by {payload.length-4000} characters.</p>}
+      <button className="primary" disabled={busy || payload.length>4000 || (task==="competitors" && !selected.length) || ((task==="founder" || task==="proposal") && !evidence.trim())} onClick={run}>
         {busy ? "Preparing…" : reports[task] ? "Regenerate with Gemini" : "Generate with Gemini"}
       </button>
     </div>
