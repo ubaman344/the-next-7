@@ -1,4 +1,5 @@
 import { ResearchPreview } from "./ResearchPreview";
+import { useBatches, useDirectory } from "./directory";
 import { Listings } from "./Listings";
 import { matchingStartups } from "./startups";
 import { useState } from "react";
@@ -10,7 +11,8 @@ const years = Array.from({ length: new Date().getFullYear() - 2004 },
   (_, index) => new Date().getFullYear() - index);
 
 export function Filters({ investor }: { investor: string }) {
-  const yc = investor === "Y Combinator";
+  const yc = investor === "Y Combinator" || investor === "all investors";
+  const batches = useBatches(yc);
   const [period, setPeriod] = useState(yc ? "Winter 2026" : "");
   const [industry, setIndustry] = useState("");
   const [location, setLocation] = useState("");
@@ -21,7 +23,9 @@ export function Filters({ investor }: { investor: string }) {
   const count = [location.trim(), team, status].filter(Boolean).length;
   const criteria = [period, industry, location.trim(), team && team + " people", status]
     .filter(Boolean).join(", ");
-  const rows = matchingStartups({ investor, period, industry, location, team, status });
+  const feed = useDirectory(period, yc);
+  const rows = matchingStartups({ investor, period, industry, location, team, status }, feed.rows);
+  const options = [...new Set([...industries, ...feed.rows.map(row => row.industry), industry])].filter(Boolean);
   const prompt = "Research the first 5 startups from " + investor +
     (criteria ? " matching " + criteria : "") + ".";
 
@@ -31,17 +35,17 @@ export function Filters({ investor }: { investor: string }) {
         <select aria-label={yc ? "Year and batch" : "Year"} value={period}
           onChange={e => setPeriod(e.target.value)}>
           <option value="">All years</option>
-          {years.map(year => yc ? (
+          {years.filter(year => !batches.length || batches.some(b => b.endsWith(String(year)))).map(year => yc ? (
             <optgroup key={year} label={String(year)}>
               <option value={year}>All {year}</option>
-              {["Winter", "Spring", "Summer", "Fall"].map(season =>
+              {["Winter", "Spring", "Summer", "Fall"].filter(s => !batches.length || batches.includes(s + " " + year)).map(season =>
                 <option key={season}>{season} {year}</option>)}
             </optgroup>
           ) : <option key={year}>{year}</option>)}
         </select>
         <select aria-label="Industry" value={industry} onChange={e => setIndustry(e.target.value)}>
           <option value="">All industries</option>
-          {industries.map(name => <option key={name} value={name}>{name}</option>)}
+          {options.map(name => <option key={name} value={name}>{name}</option>)}
         </select>
         <button className="filter-toggle" aria-expanded={expanded} aria-controls="advanced"
           onClick={() => setExpanded(!expanded)}>
@@ -51,7 +55,7 @@ export function Filters({ investor }: { investor: string }) {
           </svg>
           Filters{count > 0 && " (" + count + ")"}
         </button>
-        <button className="primary research-five" aria-expanded={preview} aria-controls="draft"
+        <button disabled={!rows.length} className="primary research-five" aria-expanded={preview} aria-controls="draft"
           onClick={() => setPreview(!preview)}>
           Research 5
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -72,12 +76,21 @@ export function Filters({ investor }: { investor: string }) {
         </select></label>
         <button onClick={() => { setLocation(""); setTeam(""); setStatus(""); }}>Clear advanced</button>
       </div>
-      <div id="draft" hidden={!preview}>
+      <div id="draft" hidden={!preview || !rows.length}>
         <strong>Research preview</strong>
         <p>{prompt}</p>
         {preview && <ResearchPreview rows={rows} />}
       </div>
-      <Listings key={JSON.stringify([period, industry, location, team, status])} rows={rows} />
+      {!yc ? <p className="feed">Only YC is connected so far.</p> :
+        feed.loading ? <p className="feed" role="status">Loading YC companies…</p> :
+        feed.failed ? <p className="feed" role="alert">YC OSS is unavailable. <button onClick={feed.retry}>Retry</button></p> :
+        <>
+          <div className="feed">
+            <span>{rows.length} of {feed.rows.length} · <a href="https://github.com/yc-oss/api" target="_blank" rel="noreferrer">YC OSS</a> · Unofficial · Loaded {feed.time}</span>
+            <button onClick={feed.retry}>Refresh</button>
+          </div>
+          <Listings key={JSON.stringify([period, industry, location, team, status])} rows={rows} />
+        </>}
     </section>
   );
 }

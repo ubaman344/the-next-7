@@ -1,3 +1,4 @@
+import type { Company } from "./yc";
 const sf = "San Francisco";
 export const startups = [
   { name: "Turnstone", slug: "turnstone", domain: "turnstone.bot", industry: "AI", city: sf, size: 3,
@@ -19,14 +20,14 @@ type Criteria = {
   location: string; team: string; status: string;
 };
 
-export function matchingStartups(filters: Criteria) {
+export function matchingStartups(filters: Criteria, rows: Company[] = startups) {
   const [min, max] = filters.team.replace("+", "").split("–").map(Number);
   const query = filters.location.trim().toLowerCase();
-  return startups.filter(company => {
+  return rows.filter(company => {
     const place = company.city === sf ? sf + " California United States USA" : company.city;
     return (filters.investor === "all investors" || company.investor === filters.investor)
       && company.period.endsWith(filters.period)
-      && (!filters.industry || company.industry === filters.industry)
+      && (!filters.industry || company.industry === filters.industry || company.tags?.some(tag => tag.toLowerCase() === filters.industry.toLowerCase()))
       && place.toLowerCase().includes(query)
       && company.size >= min && company.size <= (max ?? Infinity)
       && (!filters.status || company.status === filters.status);

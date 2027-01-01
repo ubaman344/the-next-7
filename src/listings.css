@@ -8,14 +8,20 @@
   border-bottom: 1px solid var(--rule);
   overflow-wrap: anywhere;
 }
-.listings article img {
+.listings .company-mark {
   grid-area: 1 / 1 / 4;
   width: 3.75rem;
-  height: auto;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  color: var(--action);
+  font-weight: 700;
   border-radius: 21%;
   background: white;
 }
-.listings img[src*="cofia"] { background: #22233c; }
+.company-mark img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: white; }
 .identity { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .875rem; }
 .identity span { color: var(--muted); font-size: .9375rem; }
 .listings article p { grid-column: 2; }
@@ -48,7 +54,7 @@
 @media (max-width: 48rem) {
   .listings { margin-inline: 0; }
   .listings article { padding: 1.2rem 0; gap: .55rem .65rem; }
-  .listings article img { grid-row: 1; width: 3rem; }
+  .listings .company-mark { grid-row: 1; width: 3rem; }
   .row-actions { grid-row: 1; gap: 0; }
   .row-actions svg { width: 1.3rem; }
   .listings article p { grid-column: 1 / -1; }
@@ -56,3 +62,15 @@
   .identity span { font-size: .875rem; }
   .identity h3 { font-size: 1.2rem; }
 }
+.feed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .94rem;
+  color: var(--metadata);
+  margin: .75rem .75rem 0;
+}
+.feed a { color: inherit; }
+.feed button { min-height: 2.5rem; padding: .3rem .75rem; }

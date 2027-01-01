@@ -1,6 +1,6 @@
 import { ResearchPreview } from "./ResearchPreview";
 import { parseRequest } from "./request";
-import { startups } from "./startups";
+import { useDirectory } from "./directory";
 import { useState } from "react";
 import "./research.css";
 
@@ -9,6 +9,7 @@ const example = "Research the first 5 startups from YC Winter 2026";
 export function ResearchBar() {
   const [request, setRequest] = useState<ReturnType<typeof parseRequest>>();
 
+  const feed = useDirectory(request?.period ?? "", !!request);
   return (
     <form className="research" role="search" aria-label="Startup research"
       onSubmit={(event) => {
@@ -38,8 +39,10 @@ export function ResearchBar() {
       </div>
       <p role="status">{request === null && "Try “Research the first 5 startups from YC Winter 2026” or “Show 2–4 companies from YC Winter 2026”. Free-form AI research is not connected yet."}</p>
       {request && <>
-        <ResearchPreview rows={startups.filter(row => row.period === request.period)}
-          start={request.start} end={request.end} />
+        {feed.loading ? <p role="status">Loading YC companies…</p> :
+          feed.failed ? <button type="button" onClick={feed.retry}>Batch unavailable · Retry</button> :
+          <ResearchPreview rows={feed.rows}
+          start={request.start} end={request.end} />}
         <button type="button" className="close-preview" onClick={() => setRequest(undefined)}>Close preview</button>
       </>}
     </form>
