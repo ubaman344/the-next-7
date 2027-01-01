@@ -42,7 +42,7 @@ export function Analysis({ row }: { row: Company }) {
     if (reports[task] && !confirm("Replace the current report, including any edits?")) return;
     setBusy(true); setError("");
     try {
-      const input = task==="site" ? "" : payload;
+      const input = task==="team" ? profile(row) : task==="site" ? "" : payload;
       const alternatives = task==="competitors" ? selected : undefined;
       const result = await analyze(row,task,input,alternatives);
       const summary = alternatives?.map(p=>p.name+" · "+p.domain).join("\n");
@@ -71,7 +71,7 @@ export function Analysis({ row }: { row: Company }) {
       <select aria-label="Report type" value={task} disabled={busy} onChange={e=>{setTask(e.target.value);setEvidence("");setError("");}}>
         <option value="competitors">Competitor comparison</option><option value="proposal">Personalized proposal</option>
         <option value="gtm">GTM opportunity analysis</option>
-        <option value="founder">Founder brief</option>
+        <option value="team">Founder lookup · YC</option><option value="founder">Founder brief</option>
         {row.domain && <option value="site">Website conversion audit</option>}
         <option value="brief">Market brief</option>
       </select>
@@ -90,7 +90,7 @@ export function Analysis({ row }: { row: Company }) {
       {task==="proposal" && <label className="evidence">Proposed experiment (optional, shared with Gemini)
         <textarea rows={3} maxLength={1600} value={experiment} disabled={busy} onChange={e=>setExperiment(e.target.value)}/>
       </label>}
-      {task==="site" ? <p>Ask Gemini to read the public homepage of <strong>{row.domain}</strong>. Uses URL context and may consume additional input tokens.</p> :
+      {task==="team" ? <p>Ask Gemini to read the <a href={profile(row)} target="_blank" rel="noreferrer">YC company profile ↗</a>. Uses one request and URL context. Check names and roles against the original before using them. If unavailable, use Founder brief with public excerpts.</p> : task==="site" ? <p>Ask Gemini to read the public homepage of <strong>{row.domain}</strong>. Uses URL context and may consume additional input tokens.</p> :
       <label className="evidence">{task==="founder" ? "Public founder bio and source" : task==="proposal" ? "Public proposal context" : "Public product details (optional)"}
         <textarea maxLength={4000} rows={3} disabled={busy} value={evidence} onChange={e=>setEvidence(e.target.value)} />
         <small>Gemini receives directory facts, this text and any active report preferences. Use public information only.</small>
@@ -125,6 +125,6 @@ export function Analysis({ row }: { row: Company }) {
       }}>Continue to proposal</button>
       <small> Add a separate public observation before generating.</small>
     </details>}
-    {reports[task] && <PrintReport title={row.name + " · " + ({competitors:"Competitor comparison",site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
+    {reports[task] && <PrintReport title={row.name + " · " + ({team:"YC founder lookup",competitors:"Competitor comparison",site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
     <ResearchPack row={row} reports={reports} history={history}/></section>;
 }
