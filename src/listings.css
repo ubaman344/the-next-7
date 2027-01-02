@@ -78,3 +78,8 @@
 .saved-tools input[type=search] {flex:1 1 15rem; min-width:0;}
 .saved-tools select {max-width:100%;}
 .saved-tools input[type=checkbox] {accent-color:var(--action);}
+.saved-picks {border:1px solid var(--line); margin-bottom:1rem;}
+.saved-check {display:block; flex-basis:100%; margin-top:.5rem; cursor:pointer; color:var(--metadata);}
+.saved-check input {accent-color:var(--action);}
+.saved-picks .pick-tools {margin-bottom:.7rem;}
+.saved-picks button {white-space:normal; max-width:100%; overflow-wrap:anywhere;}

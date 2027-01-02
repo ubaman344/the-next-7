@@ -10,3 +10,10 @@ export function filterSaved(rows:Company[],f:typeof defaults){
   if(f.sort==="Smallest team")matches.sort((a,b)=>(a.size||Infinity)-(b.size||Infinity));
   return matches;
 }
+
+export function picksFor(bookmarks:Company[],ids:number[]){
+  return [...new Set(ids)].flatMap(id=>{
+    const item=bookmarks.find(r=>r.id===id);
+    return item?[item]:[];
+  }).slice(0,5);
+}

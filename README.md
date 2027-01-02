@@ -148,3 +148,9 @@ Save selected adds up to five companies to local bookmarks. Export shortlist CSV
 Use a company name, website domain or YC profile URL on Home. The company page searches YC OSS across batches, ranking exact matches before prefixes and partial matches. Only enter public search terms because they appear in the address bar.
 
 For a batch search select two to five companies and expand Compare directory facts. The table, hiring totals, shared tags, missing details and print view use directory data without Gemini. Shared tags do not prove competition.
+
+### Compare saved startups
+
+Use Saved to search bookmarked companies by name, domain, city or tag. Narrow by batch, industry and hiring signal. Unknown team sizes sort last. Pick up to five across batches. The comparison retains picks through filter changes until leaving Saved. Clear shortlist leaves bookmarks intact.
+
+Directory facts, CSV and printing are local once the directory loads. Research founders opens the form. Only explicitly generating an AI report uses Gemini quota.

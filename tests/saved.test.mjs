@@ -10,3 +10,9 @@ test("saved filters intersect without changing bookmarks",()=>{
   for(const sort of ["Name","Largest team","Smallest team"])assert.deepEqual(filterSaved(rows,{...defaults,sort}),[b,a]);
   assert.deepEqual(rows,[a,b]);
 });
+import {picksFor} from "../src/saved.ts";
+test("compare across batches in selection order, dropping duplicates and removed bookmarks",()=>{
+  const saved=Array.from({length:8},(_,id)=>({id,period:id%2?"Summer 2025":"Winter 2026"}));
+  assert.deepEqual(picksFor(saved,[9,2,2,1,7,4,3,5]).map(r=>r.id),[2,1,7,4,3]);
+  assert.deepEqual(picksFor([], [1]),[]);
+});

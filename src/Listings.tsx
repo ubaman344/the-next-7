@@ -1,4 +1,7 @@
-import { defaults,filterSaved } from "./saved";
+import { downloadShortlist } from "./ResearchPreview";
+import { Comparison } from "./Comparison";
+import { BatchReport } from "./BatchReport";
+import { defaults,filterSaved,picksFor } from "./saved";
 import { Profile } from "./Profile";
 import { useState } from "react";
 import { profile, type Company } from "./yc";
@@ -21,6 +24,7 @@ export function Listings({ rows = [], savedOnly = false }: {
   rows?: Company[]; savedOnly?: boolean;
 }) {
   const [saved, setSaved] = useState(readSaved);
+  const [ids,setIds]=useState<number[]>([]);
   const [filters,setFilters]=useState(defaults);
   const [limit, setLimit] = useState(pageSize);
   const [error, setError] = useState(false);
@@ -30,14 +34,17 @@ export function Listings({ rows = [], savedOnly = false }: {
   const bookmarks = savedOnly ? feed.rows.filter(row => saved.includes("yc:" + row.id) || saved.includes(row.domain)) : rows;
 
   const matches=savedOnly?filterSaved(bookmarks,filters):rows;
+  const picks=savedOnly?picksFor(bookmarks,ids):[];
+  const picked=picks.map(r=>r.id!);
   function refine(patch:Partial<typeof defaults>){
     setFilters({...filters,...patch});setLimit(pageSize);
   }
-  function toggle(domain: string) {
+  function toggle(domain: string,companyId?:number) {
     const next = saved.includes(domain) ? saved.filter(id => id !== domain) : [...saved, domain];
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
       setSaved(next);
+      if(savedOnly)setIds(ids.filter(id=>id!==companyId));
       setError(false);
     } catch {
       setError(true);
@@ -63,6 +70,21 @@ export function Listings({ rows = [], savedOnly = false }: {
         <button onClick={()=>refine(defaults)}>Reset filters</button>
         <small role="status">{matches.length} of {bookmarks.length} saved</small>
       </div>}
+      {savedOnly && bookmarks.length>0 && <section className="selection saved-picks" aria-label="Saved shortlist">
+        <strong>Compare across batches · {picks.length} of 5</strong>
+        <div className="pick-tools">
+          {picks.map(r=><button key={r.id} aria-label={"Remove "+r.name+" from comparison"} onClick={()=>setIds(picked.filter(n=>n!==r.id))}>{r.name} ×</button>)}
+          {picks.length>0 && <>
+            <button onClick={()=>setIds([])}>Clear shortlist</button>
+            <button onClick={()=>downloadShortlist(picks)}>Export shortlist CSV</button>
+          </>}
+        </div>
+        {picks.length<2 ? <small>Choose at least two startups below. Picks stay selected across filters on this page.</small> :
+          <>
+            <Comparison rows={picks}/>
+            <BatchReport key={picked.join(",")} rows={picks}/>
+          </>}
+      </section>}
       {error && <p role="alert">Could not update bookmarks. Check browser storage permissions.</p>}
       {matches.length === 0 && <p>{savedOnly
         ? bookmarks.length ? "No saved startups match. Reset filters to see all." : "Bookmark a startup to see it here."
@@ -77,11 +99,14 @@ export function Listings({ rows = [], savedOnly = false }: {
               {row.logo && <img loading="lazy" referrerPolicy="no-referrer" alt="" src={row.logo}
                 onError={e => { e.currentTarget.hidden = true; }} />}
             </div>
-            <div className="identity"><Profile row={row} /><span>{domain}</span></div>
+            <div className="identity"><Profile row={row} shortcut={savedOnly}/><span>{domain}</span>
+              {savedOnly && <label className="saved-check"><input type="checkbox" checked={picked.includes(row.id!)}
+                disabled={picked.length>=5 && !picked.includes(row.id!)}
+                onChange={e=>setIds(e.target.checked?[...picked,row.id!]:picked.filter(n=>n!==row.id))}/> Compare {name}</label>}</div>
             <p className="description">{description}</p>
             <p className="metadata">{[industry, city, size ? size + (size === 1 ? " person" : " people") : "", row.period, row.status].filter(Boolean).join("  ·  ")}</p>
             <div className="row-actions">
-              <button aria-label={"Bookmark " + name} aria-pressed={marked} onClick={() => toggle(id)}>
+              <button aria-label={"Bookmark " + name} aria-pressed={marked} onClick={() => toggle(id,row.id)}>
                 <svg viewBox="0 0 28 32" fill={marked ? "currentColor" : "none"} aria-hidden="true">
                   <path d="M4 29V5Q4 3 6 3H22Q24 3 24 5V29L14 22Z" />
                 </svg>

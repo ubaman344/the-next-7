@@ -26,13 +26,6 @@ function Shortlist({selected,start,end}:{selected:Company[];start:number;end:num
       setNotice((merged.length-before.length)+" new bookmarks added. Find your shortlist in Saved.");
     }catch{setNotice("Could not update bookmarks. Check browser storage.");}
   }
-  function download(){
-    const data=[["Company","Batch","Industry","Team","Hiring","Website","YC profile"],
-      ...picks.map(r=>[r.name,r.period,r.industry,String(r.size||"Unknown"),r.hiring?"Listed":"Unconfirmed",r.site||"",profile(r)])];
-    const blob=new Blob(["\uFEFF",data.map(line=>line.map(quote).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
-    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="the-next-7-shortlist.csv";a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  }
   return (
     <section className="selection" aria-label="Research selection" aria-live="polite">
       <strong>{selected.length ? selected.length + " of " + (end - start + 1) + " requested startups" :
@@ -42,7 +35,7 @@ function Shortlist({selected,start,end}:{selected:Company[];start:number;end:num
         <strong>{chosen.length} of 5 selected</strong>
         <button type="button" onClick={()=>setChosen(chosen.length?[]:selected.slice(0,5).map(r=>r.id))}>{chosen.length?"Clear selection":"Select first five"}</button>
         <button type="button" disabled={!picks.length} onClick={save}>Save selected</button>
-        <button type="button" disabled={!picks.length} onClick={download}>Export shortlist CSV</button>
+        <button type="button" disabled={!picks.length} onClick={()=>downloadShortlist(picks)}>Export shortlist CSV</button>
         <small role="status">{notice}</small>
       </div>}
       {picks.length>1 && <Comparison rows={picks}/>}
@@ -66,3 +59,11 @@ function Shortlist({selected,start,end}:{selected:Company[];start:number;end:num
     </section>
   );
 }
+
+export function downloadShortlist(picks:Company[]){
+    const data=[["Company","Batch","Industry","Team","Hiring","Website","YC profile"],
+      ...picks.map(r=>[r.name,r.period,r.industry,String(r.size||"Unknown"),r.hiring?"Listed":"Unconfirmed",r.site||"",profile(r)])];
+    const blob=new Blob(["\uFEFF",data.map(line=>line.map(quote).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="the-next-7-shortlist.csv";a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
