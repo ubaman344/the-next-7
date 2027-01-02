@@ -27,3 +27,12 @@ test("short batch codes and natural range order",()=>{
   assert.equal(parseRequest("YC S25 first 3")?.period,"Summer 2025");
   assert.equal(parseRequest("YC W26 first 3 in London"),null);
 });
+test("batch defaults and year-first requests",()=>{
+  for(const text of ["YC W26","Research YC 2026 Winter","Y Combinator Winter 2026"])
+    assert.deepEqual(parseRequest(text),{period:"Winter 2026",start:1,end:5});
+});
+test("single company and inclusive through ranges",()=>{
+  assert.deepEqual(parseRequest("YC S25 company #7"),{period:"Summer 2025",start:7,end:7});
+  assert.deepEqual(parseRequest("Show 2 through 8 companies from YC W26"),{period:"Winter 2026",start:2,end:8});
+  for(const q of ["YC W26 company 0","YC W26 healthcare","YC W26 company 4 in LA"])assert.equal(parseRequest(q),null);
+});

@@ -44,3 +44,5 @@
 .comparison small { color:var(--metadata); }
 .selection > small { display:block; margin-top:.4rem; color:var(--muted); }
 .results-heading nav { display:flex; flex-wrap:wrap; gap:1rem; margin-top:.75rem; }
+.range-editor {display:flex; flex-wrap:wrap; align-items:center; gap:.7rem; margin-top:.8rem;}
+.range-editor input {width:5.8rem;}
