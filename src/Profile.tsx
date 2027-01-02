@@ -4,12 +4,16 @@ import { useRef, useState } from "react";
 import { profile, type Company } from "./yc";
 import "./profile.css";
 
-export function Profile({ row }: { row: Company }) {
+export function Profile({ row,shortcut=false }: { row: Company;shortcut?:boolean }) {
+  const [task,setTask]=useState("brief");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   return <>
     <h3><button className="company-link" aria-haspopup="dialog"
-      onClick={() => { setOpen(true); ref.current?.showModal(); }}>{row.name}</button></h3>
+      onClick={() => { setTask("brief");setOpen(true); ref.current?.showModal(); }}>{row.name}</button></h3>
+    {shortcut && <button type="button" className="founder-shortcut" aria-haspopup="dialog" onClick={()=>{
+      setTask("team");setOpen(true);ref.current?.showModal();
+    }}>Research founders</button>}
     <dialog onClose={() => setOpen(false)} className="profile" ref={ref} aria-label={row.name}>
       <header>
         <div><p className="metadata">YC · {row.period}</p><h2>{row.name}</h2></div>
@@ -27,7 +31,7 @@ export function Profile({ row }: { row: Company }) {
         <a href={"https://www.google.com/search?q=" + encodeURIComponent([row.name, row.domain, "funding announcement"].join(" "))} target="_blank" rel="noreferrer">Funding news ↗</a>
       </nav>
       <small>Directory data via YC OSS. Verify founder names and funding against original sources.</small>
-      {open && <Analysis row={row} />}
+      {open && <Analysis row={row} initialTask={task} />}
       {open && <Notebook row={row} />}
     </dialog>
   </>;

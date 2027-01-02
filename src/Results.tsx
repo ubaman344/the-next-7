@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ResearchPreview } from "./ResearchPreview";
 import { researchHash, adjacent, type ResearchRange } from "./request";
 import { useDirectory } from "./directory";
 
 export function Results({request}:{request:ResearchRange}) {
+  const [notice,setNotice]=useState("");
   const feed=useDirectory(request.period);
   const links=adjacent(request,feed.rows.length);
   const title=useRef<HTMLHeadingElement>(null);
@@ -23,6 +24,11 @@ export function Results({request}:{request:ResearchRange}) {
       <label>From <input name="start" type="number" min={1} max={feed.rows.length} required defaultValue={Math.min(request.start,feed.rows.length)}/></label>
       <label>To <input name="end" type="number" min={1} max={feed.rows.length} required defaultValue={Math.min(request.end,feed.rows.length)}/></label>
       <button type="submit">Show range</button>
+      <button type="button" onClick={async()=>{
+        try{await navigator.clipboard.writeText(location.href);setNotice("Current range link copied. Selections and notes stay private.");}
+        catch{setNotice("Copy the current address from your browser.");}
+      }}>Copy range link</button>
+      <small role="status">{notice}</small>
     </form>}
     {(links.previous || links.next) && <nav aria-label="Company ranges">
       {links.previous && <a href={links.previous}>← Previous range</a>}

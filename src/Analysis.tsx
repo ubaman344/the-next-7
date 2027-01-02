@@ -30,7 +30,7 @@ function CopyDraft({text,label="draft"}:{text:string;label?:string}) {
   </>;
 }
 
-export function Analysis({ row }: { row: Company }) {
+export function Analysis({ row,initialTask="brief" }: { row: Company;initialTask?:string }) {
   const key = prefix + row.id;
   const [reports,setReports] = useState<Record<string,string>>(() => {
     try { return JSON.parse(localStorage.getItem(key) || "{}").reports || {}; }
@@ -48,7 +48,7 @@ export function Analysis({ row }: { row: Company }) {
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
   const [evidence,setEvidence] = useState("");
-  const [task,setTask] = useState("brief");
+  const [task,setTask] = useState(initialTask);
   const [open,setOpen]=useState(false);
   const [selected,setSelected]=useState<Company[]>([]);
   const [recipient,setRecipient]=useState("");

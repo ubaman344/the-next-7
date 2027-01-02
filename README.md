@@ -136,3 +136,9 @@ Export visible CSV downloads the current filtered order, including the latest co
 Saved views store the search text, filters and sort order in this browser only. The default applies when opening Outreach. Deleting a view leaves lead records intact.
 
 Check individual leads or select all visible. Filter changes clear selections. Selected CSV follows current sort order. Bulk follow-up scheduling asks before replacing dates, skips closed leads and reports how many changes were saved. This creates local reminders only.
+
+### Research shortcuts
+
+Try YC W26, YC 2026 Winter, YC W26 company 7 or YC W26 companies 2 through 8. Batch-only searches show the first five in directory order. Range links carry the batch and positions only. The underlying order may change.
+
+Save selected adds up to five companies to local bookmarks. Export shortlist CSV includes directory facts and links only. Hiring listed reflects the directory signal. Research founders opens the lookup form without making an AI request.

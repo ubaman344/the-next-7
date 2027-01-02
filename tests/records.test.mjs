@@ -95,3 +95,9 @@ test("batch scheduling skips closed and changed dates while retaining notes",()=
   assert.equal(data.a.note,"ok");assert.equal(data.a.events.length,1);
   assert.equal(data.c.due,"2027-01-09");assert.equal(data.b.due,undefined);
 });
+import {mergeSaved} from "../src/records.ts";
+test("shortlists preserve existing domain and ID bookmarks without duplicates",()=>{
+  const before=["example.org","yc:2"];
+  assert.deepEqual(mergeSaved(before,[{id:1,domain:"example.org"},{id:2},{id:3},{id:3}]),[...before,"yc:3"]);
+  assert.throws(()=>mergeSaved({},[]));
+});

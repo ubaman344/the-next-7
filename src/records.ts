@@ -110,11 +110,11 @@ export function matchesLead(row:Lead,query:string,outcome:string,missing:boolean
     typeof value==="string" && value.toLowerCase().includes(query.trim().toLowerCase()));
 }
 
-export function leadCsv(rows:Lead[]){
-  const quote=(value="")=>{
+export function quote(value=""){
     const safe=/^[\s\u0000-\u001f]*[=+@-]/.test(value)?"'"+value:value;
     return '"'+safe.replaceAll('"','""')+'"';
   };
+export function leadCsv(rows:Lead[]){
   const header=["Company","Stage","Follow-up","Contact date","Channel","Person","Outcome","Next action"];
   return [header,...rows.map(r=>[r.name,r.stage,r.due,r.lastContact?.date,r.lastContact?.channel,
     r.lastContact?.person,r.lastContact?.outcome,r.lastContact?.next])]
@@ -139,4 +139,10 @@ export function scheduleSelected(storage:Storage,rows:{key:string;due:string}[],
     }catch{continue;}
   }
   return updated;
+}
+export function mergeSaved(before:string[],picks:{id?:number;domain:string}[]){
+  if(!Array.isArray(before))throw Error("Invalid bookmarks");
+  const ids=new Set(before);
+  for(const row of picks)if(Number.isSafeInteger(row.id) && !(row.domain && ids.has(row.domain)))ids.add("yc:"+row.id);
+  return [...ids];
 }

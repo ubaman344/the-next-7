@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { quote, mergeSaved } from "./records";
 import { Profile } from "./Profile";
 import { BatchReport } from "./BatchReport";
 import { selectRange } from "./request";
@@ -14,7 +15,23 @@ export function ResearchPreview({ rows, start = 1, end = 5 }: {
 
 function Shortlist({selected,start,end}:{selected:Company[];start:number;end:number}) {
   const [chosen,setChosen]=useState(()=>selected.slice(0,5).map(r=>r.id));
+  const [notice,setNotice]=useState("");
   const picks=selected.filter(r=>chosen.includes(r.id));
+  function save(){
+    try{
+      const before=JSON.parse(localStorage.getItem("tn7:saved")||"[]");
+      const merged=mergeSaved(before,picks);
+      localStorage.setItem("tn7:saved",JSON.stringify(merged));
+      setNotice((merged.length-before.length)+" new bookmarks added. Find your shortlist in Saved.");
+    }catch{setNotice("Could not update bookmarks. Check browser storage.");}
+  }
+  function download(){
+    const data=[["Company","Batch","Industry","Team","Hiring","Website","YC profile"],
+      ...picks.map(r=>[r.name,r.period,r.industry,String(r.size||"Unknown"),r.hiring?"Listed":"Unconfirmed",r.site||"",profile(r)])];
+    const blob=new Blob(["\uFEFF",data.map(line=>line.map(quote).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="the-next-7-shortlist.csv";a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
   return (
     <section className="selection" aria-label="Research selection" aria-live="polite">
       <strong>{selected.length ? selected.length + " of " + (end - start + 1) + " requested startups" :
@@ -23,13 +40,16 @@ function Shortlist({selected,start,end}:{selected:Company[];start:number;end:num
       {selected.length>0 && <div className="pick-tools">
         <strong>{chosen.length} of 5 selected</strong>
         <button type="button" onClick={()=>setChosen(chosen.length?[]:selected.slice(0,5).map(r=>r.id))}>{chosen.length?"Clear selection":"Select first five"}</button>
+        <button type="button" disabled={!picks.length} onClick={save}>Save selected</button>
+        <button type="button" disabled={!picks.length} onClick={download}>Export shortlist CSV</button>
+        <small role="status">{notice}</small>
       </div>}
       {selected.length > 0 && <ol start={start}>
         {selected.map(row => (
           <li key={row.id}>
-            <Profile row={row}/>
+            <Profile row={row} shortcut/>
             <p className="metadata">{row.industry} · {row.size ? "Team of "+row.size : "Team size unknown"}</p>
-            <p>{row.description}</p>
+            {row.hiring && <small className="hiring-signal">Hiring listed · YC</small>}<p>{row.description}</p>
             {row.site && <a href={row.site} target="_blank" rel="noopener noreferrer">Website ↗</a>}
             <a href={profile(row)}
               target="_blank" rel="noopener noreferrer">YC profile ↗</a>
