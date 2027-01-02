@@ -158,3 +158,9 @@ Directory facts, CSV and printing are local once the directory loads. Research f
 On Saved, select up to five bookmarks and choose Save as shortlist. My shortlists stores names and ordered company IDs locally. Opening a list skips missing bookmarks. Updating replaces the stored selection. Deleting a list keeps the bookmarks.
 
 Gemini comparison requests use a selected growth focus and exclude hiring data from the ranking input. Hiring remains visible in directory facts. Each focus has a separate session cache. Check suggested metrics and hypotheses against the included YC sources before outreach.
+
+### Track one experiment per startup
+
+In a generated comparison open Plan a growth experiment. Check the suggested company, change and metric, then save to Outreach. Only unambiguous, labeled sections prefill. Replacing an existing plan resets its measurements after confirmation.
+
+In Outreach expand Experiment to record status, baseline, target and observed values in the same units. A lower target means a decrease is desirable. The tracker shows absolute change, not statistical significance. Measurements are manual and stored in this browser. The tracker keeps the original test and metric separate from later edits to the proposal notes.

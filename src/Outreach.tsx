@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { readViews, putView, removeView, viewKey, type Views, type Filters } from "./views";
+import { Study } from "./Study";
 import { Notebook } from "./Notebook";
 import { selectedLeads, scheduleSelected, matchesLead, leadCsv, outcomes, contactChannels, recordContact, type Contact, inWindow, changedRecord, localDay, workload, dueNow, pipeline, stages } from "./records";
 
@@ -181,6 +182,7 @@ export function Outreach() {
       {!!row.events.length && <details><summary>Activity ({row.events.length})</summary>
         {row.events.map((event,i)=><p key={i}>{new Date(event.at).toLocaleString()} · {event.action}</p>)}
       </details>}
+      <Study storageKey={row.key}/>
       <details><summary>Notes and drafts</summary><Notebook row={row} onSaved={()=>setEntries(pipeline(localStorage))} /></details>
     </article>)}
   </section>;

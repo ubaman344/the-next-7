@@ -14,3 +14,16 @@ export function attachPlan(record:Record<string,unknown>,focus:string,test:strin
   if(!change || !measure || change.length>900 || measure.length>500)throw Error("Check both fields and their lengths.");
   return {...record,experiment:change+"\nMetric: "+measure,study:{focus,test:change,metric:measure}};
 }
+
+export function progress(baseline:string,target:string,actual:string){
+  const present=(s:string)=>s.trim()!=="" && Number.isFinite(Number(s));
+  if(!present(baseline)||!present(target))return "Enter a baseline and target.";
+  const start=Number(baseline),goal=Number(target);
+  if(start===goal)return "Choose a target different from the baseline.";
+  if(!present(actual))return "Awaiting measurement";
+  const observed=Number(actual);
+  const met=goal>start?observed>=goal:observed<=goal;
+  const delta=observed-start;
+  const change=delta.toLocaleString("en-US",{maximumSignificantDigits:8,signDisplay:"exceptZero"});
+  return (met?"Target reached":"Target not reached")+" · Change from baseline "+change+" units";
+}

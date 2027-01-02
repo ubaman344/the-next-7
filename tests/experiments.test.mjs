@@ -14,3 +14,11 @@ test("keep notes and outreach stage; require both experiment fields",()=>{
   assert.equal(saved.study.test,"Reminder");
   assert.throws(()=>attachPlan(before,"Retention"," ","Metric"));
 });
+import {progress} from "../src/experiments.ts";
+test("target progress handles increases, decreases and zero observations",()=>{
+  assert.match(progress("10","20","22"),/^Target reached.*\+12/);
+  assert.match(progress("10","5","0"),/^Target reached.*-10/);
+  assert.match(progress("8","4","6"),/^Target not reached/);
+  assert.match(progress("0","2",""),/Awaiting/);
+  assert.match(progress("1","1","1"),/different/);
+});
