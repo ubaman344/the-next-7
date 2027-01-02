@@ -1,3 +1,4 @@
+import { ExperimentPlan } from "./ExperimentPlan";
 import { PrintReport } from "./PrintReport";
 import { useState } from "react";
 import { analyze } from "./Analysis";
@@ -18,7 +19,7 @@ export function BatchReport({rows}: {rows: Company[]}) {
 }
 
 function FocusedReport({cacheKey,rows,focus,busy,setBusy}:{cacheKey:string;rows:Company[];focus:string;busy:boolean;setBusy:(value:boolean)=>void}) {
-  const key="tn7:compare:v3:"+cacheKey;
+  const key="tn7:compare:v4:"+cacheKey;
   const [saved,setSaved]=useState(()=>{
     try{return sessionStorage.getItem(key)||"";}catch{return "";}
   });
@@ -52,6 +53,7 @@ function FocusedReport({cacheKey,rows,focus,busy,setBusy}:{cacheKey:string;rows:
       })}
     </article> : result && <p role="alert">{result}</p>}
     {complete && <>
+      <ExperimentPlan key={result} result={result} rows={rows} focus={focus}/>
       <details><summary>Check directory sources</summary>
         {rows.map(r=><a key={r.id} href={profile(r)} target="_blank" rel="noreferrer">{r.name} · {r.period} ↗</a>)}
       </details>
