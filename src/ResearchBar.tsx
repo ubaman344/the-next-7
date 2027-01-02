@@ -40,7 +40,8 @@ export function ResearchBar() {
           </svg>
         </button>
       </div>
-      <a className="company-search-link" href="#company/">Search across investors by name or domain →</a>
+      <a className="company-search-link" href="#company/">Search by company name or domain →</a>
+      <p className="search-hint">For GTM or proposals, open a company first. Enter your target buyer and goal in its research panel.</p>
       <p role="status">{request === null && "Try “Research the first 5 startups from YC Winter 2026” or “YC W26, companies 2–4”. Enter just a batch for the first five, or use “YC W26 company 7”."}</p>
     </form>
   );

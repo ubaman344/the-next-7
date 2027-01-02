@@ -35,3 +35,23 @@ test("homepage founder reports need confirmed URL retrieval",async()=>{
  assert.equal(res.status,domain==="demo.org"?200:422);
  }
 });
+import {loadPortfolio} from "../src/portfolioFeed.ts";
+import {readFileSync} from "node:fs";
+test("all shipped backups work when the live Worker returns 502",async()=>{
+  const ids=new Set();
+  for(const key of ["antler","a16z","techstars"]){
+    const rows=await loadPortfolio(key,async path=>path.startsWith("/api/")?new Response(null,{status:502}):new Response(readFileSync("public"+path)));
+    assert.ok(rows.length>0);
+    for(const row of rows){
+      assert.ok(row.name && row.snapshot && row.id<0 && !ids.has(row.id));
+      assert.ok(!row.site || /^https?:/.test(row.site));
+      ids.add(row.id);
+    }
+  }
+});
+test("prefer the live portfolio and identify Worker snapshots",async()=>{
+  for(const fallback of [true,false]){
+    const rows=await loadPortfolio("antler",async()=>Response.json([{name:"Test"}],{headers:fallback?{"X-Portfolio-Date":"2027-01-02"}:{}}));
+    assert.equal(rows[0].snapshot,fallback?"2027-01-02":undefined);
+  }
+});

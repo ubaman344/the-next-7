@@ -26,9 +26,10 @@ export function CompanySearch({hash}:{hash:string}){
       </form>
     </div>
     <small>YC OSS and public Antler, a16z and Techstars listings. Coverage varies. Each investor listing has its own notes.</small>
+    {!!feed.snapshots.length && <p>Backup listings · {feed.snapshots.join(", ")}</p>}
     {!term?<p>Enter a company to begin.</p>:feed.loading && !matches.length?<p role="status">Searching portfolios…</p>:
       feed.failed?<button onClick={feed.retry}>Directory unavailable · Retry</button>:
       <><p role="status">{matches.length} {matches.length===1?"match":"matches"} across investor listings {feed.loading?"· Searching more…":""}{feed.errors.length?" · Unavailable: "+feed.errors.join(", "):""}</p>
-        {matches.length?<Listings key={term} rows={matches}/>:<p>Try a shorter name or another domain. Coverage is partial, especially for Techstars.</p>}</>}
+        {matches.length?<Listings key={term} rows={matches}/>:<p>Try a company name like Menza or a domain. To research a target audience, open a company and choose GTM opportunity analysis.</p>}</>}
   </section>;
 }

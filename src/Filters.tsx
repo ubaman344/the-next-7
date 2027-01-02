@@ -95,6 +95,7 @@ export function Filters({ investor }: { investor: string }) {
           <a key={key} href={url} target="_blank" rel="noreferrer">{name} ↗</a>)}
         {investor==="all investors" && <p>Includes YC OSS. A company backed by multiple investors may appear more than once.</p>}
       </div>}
+      {!!feed.snapshots.length && <p className="feed">Backup listings · {feed.snapshots.join(", ")}</p>}
       {feed.errors.length>0 && <p role="alert">Unavailable · {feed.errors.join(", ")} <button onClick={feed.retry}>Retry</button></p>}
       {
         feed.loading && !feed.rows.length ? <p className="feed" role="status">Loading startups…</p> :

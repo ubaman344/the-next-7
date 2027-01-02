@@ -1,5 +1,5 @@
 export type Company = {
-  source?:string;
+  source?:string; snapshot?:string;
   name: string; slug: string; domain: string; industry: string; city: string;
   size: number; description: string; investor: string; period: string; status: string;
   category?: string; launched?: string;

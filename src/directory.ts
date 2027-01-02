@@ -1,3 +1,4 @@
+import { loadPortfolio } from "./portfolioFeed";
 import { useEffect, useState } from "react";
 import { decodeCompanies, feedPath, type Company } from "./yc";
 
@@ -32,12 +33,7 @@ const extra=new Map<string,Promise<Company[]>>();
 function portfolio(key:string){
   const existing=extra.get(key);
   if(existing)return existing;
-  const result=fetch("/api/portfolio/"+key,{signal:AbortSignal.timeout(22000)}).then(async r=>{
-    if(!r.ok)throw Error();
-    const data=await r.json();
-    if(!Array.isArray(data)||!data.length)throw Error();
-    return data as Company[];
-  }).catch(e=>{extra.delete(key);throw e;});
+  const result=loadPortfolio(key).catch(e=>{extra.delete(key);throw e;});
   extra.set(key,result);
   setTimeout(()=>{if(extra.get(key)===result)extra.delete(key);},600000);
   return result;
@@ -68,7 +64,8 @@ export function useDirectory(period:string,enabled=true,investor="Y Combinator")
   },[key,enabled,period,investor,all]);
   const current=enabled && data?.key===key?data:undefined;
   const rows=current?.rows??[];
-  return {rows,time:current?.time,errors:current?.errors??[],loading:enabled && (!current||current.loading),
+  const snapshots=[...new Set(rows.filter(r=>r.snapshot).map(r=>r.investor+" · "+r.snapshot))];
+  return {rows,snapshots,time:current?.time,errors:current?.errors??[],loading:enabled && (!current||current.loading),
     failed:!!current && !current.loading && current.errors.length>0 && !rows.length,
     retry:()=>{extra.clear();cache.delete(feedPath(period));setAttempt(v=>v+1);}};
 }

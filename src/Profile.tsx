@@ -14,11 +14,12 @@ export function Profile({ row,shortcut=false }: { row: Company;shortcut?:boolean
     {shortcut && <button type="button" className="founder-shortcut" aria-haspopup="dialog" onClick={()=>{
       setTask(row.source && !row.domain?"founder":"team");setOpen(true);ref.current?.showModal();
     }}>Research founders</button>}
-    <dialog onClose={() => setOpen(false)} className="profile" ref={ref} aria-label={row.name}>
+    <dialog onClose={() => {setOpen(false);if(ref.current)ref.current.scrollTop=0;}} className="profile" ref={ref} aria-label={row.name}>
       <header>
         <div><p className="metadata">{row.investor} · {row.period}</p><h2>{row.name}</h2></div>
         <button onClick={() => ref.current?.close()} aria-label="Close profile">Close ×</button>
       </header>
+      <details className="company-details"><summary>Company details and source links</summary>
       <p>{row.description}</p>
       <dl>{[["Sector",row.industry],["Location",row.city],["Team",row.size],["Status",row.status],
         ["Category",row.category],["Directory launch",row.launched],
@@ -32,6 +33,7 @@ export function Profile({ row,shortcut=false }: { row: Company;shortcut?:boolean
         <a href={"https://www.google.com/search?q="+encodeURIComponent(row.name+" "+row.domain+" site:linkedin.com/company")} target="_blank" rel="noreferrer">Company LinkedIn ↗</a>
       </nav>
       <small>Directory data via {row.source?row.investor:"YC OSS"}. Verify founder names and funding against original sources.</small>
+      </details>
       {open && <Analysis row={row} initialTask={task} />}
       {open && <Notebook row={row} />}
     </dialog>

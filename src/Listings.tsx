@@ -102,12 +102,12 @@ export function Listings({ rows = [], savedOnly = false }: {
               {row.logo && <img loading="lazy" referrerPolicy="no-referrer" alt="" src={row.logo}
                 onError={e => { e.currentTarget.hidden = true; }} />}
             </div>
-            <div className="identity"><Profile row={row} shortcut={savedOnly||!!row.source}/><span>{domain}</span>
+            <div className="identity"><Profile row={row} shortcut/><span>{domain}</span>
               {savedOnly && <label className="saved-check"><input type="checkbox" checked={picked.includes(row.id!)}
                 disabled={picked.length>=5 && !picked.includes(row.id!)}
                 onChange={e=>setIds(e.target.checked?[...picked,row.id!]:picked.filter(n=>n!==row.id))}/> Compare {name}</label>}</div>
             <p className="description">{description}</p>
-            <p className="metadata">{[row.investor,industry, city, size ? size + (size === 1 ? " person" : " people") : "", row.period, row.status].filter(Boolean).join("  ·  ")}</p>
+            <p className="metadata">{[row.investor,row.snapshot && "Snapshot "+row.snapshot,industry, city, size ? size + (size === 1 ? " person" : " people") : "", row.period, row.status].filter(Boolean).join("  ·  ")}</p>
             <div className="row-actions">
               <button aria-label={"Bookmark " + name} aria-pressed={marked} onClick={() => toggle(id,row.id)}>
                 <svg viewBox="0 0 28 32" fill={marked ? "currentColor" : "none"} aria-hidden="true">

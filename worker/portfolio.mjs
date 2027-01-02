@@ -61,8 +61,8 @@ export async function portfolio(req,send=fetch,cache=globalThis.caches?.default)
   const hit=await cache?.match(url.href);
   if(hit)return hit;
   try{
-    const res=await send(sources[key][1],{signal:AbortSignal.timeout(18000),redirect:"error"});
-    if(!res.ok)throw Error();
+    const res=await send(sources[key][1],{signal:AbortSignal.timeout(5500),redirect:"follow"});
+    if(!res.ok || (res.url && new URL(res.url).hostname.replace(/^www\./,"")!==new URL(sources[key][1]).hostname.replace(/^www\./,"")))throw Error();
     const response=Response.json(portfolioRows(key,await res.text()),{headers:{"Cache-Control":"public, max-age=21600"}});
     try{await cache?.put(url.href,response.clone());}catch{/* A cache miss should not hide usable results. */}
     return response;

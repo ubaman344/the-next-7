@@ -50,7 +50,16 @@ export function Analysis({ row,initialTask="brief" }: { row: Company;initialTask
   const [error,setError] = useState("");
   const [evidence,setEvidence] = useState("");
   const [task,setTask] = useState(initialTask);
-  const [open,setOpen]=useState(false);
+  const [drafts,setDrafts]=useState<Record<string,string>>({});
+  function choose(next:string){
+    if(busy || next===task)return;
+    setDrafts({...drafts,[task]:evidence});
+    setTask(next);setEvidence(drafts[next]||"");setError("");
+  }
+  const actions=[
+    [row.source && !row.domain?"founder":"team","Research founders"],
+    ["competitors","Potential competitors"],["gtm","GTM opportunity analysis"],["proposal","Personalized proposal"]
+  ];
   const [selected,setSelected]=useState<Company[]>([]);
   const [recipient,setRecipient]=useState("");
   const [experiment,setExperiment]=useState("");
@@ -84,36 +93,23 @@ export function Analysis({ row,initialTask="brief" }: { row: Company;initialTask
   }
   return <section className="analysis">
     <h3>AI research</h3>
+    <div className="report-actions" role="group" aria-label="Choose research">
+      {actions.map(([value,label])=><button key={value} type="button" disabled={busy}
+        aria-pressed={task===value} onClick={()=>choose(value)}>{label}</button>)}
+    </div>
     <small>Uses the supplied directory facts. Verify generated hypotheses before outreach.</small>
-    <Signals row={row} apply={text=>{
-      if(busy || (evidence && !confirm("Replace the current input with these public observations?")))return;
-      if(text.length>4000)return setError("Select fewer observations to stay within 4,000 characters.");
-      setTask("gtm");setEvidence(text);setError("");
-    }}/>
-    <Founders recipient={recipient} report={task==="team" ? reports.team : ""} row={row} target={text=>{
-      if(!text){setRecipient("");setError("Founder details changed. Choose the updated recipient before generating a personalized proposal.");return;}
-      if(busy || (recipient && !confirm("Replace the current recipient?")))return;
-      if(task!=="proposal" && evidence && !confirm("Clear current input and open the proposal form?"))return;
-      if(task!=="proposal")setEvidence("");
-      setTask("proposal");setRecipient(text);setError("");
-    }} useEvidence={text=>{
-      if(busy || (evidence && !confirm("Replace the current input with founder evidence?")))return;
-      if(text.length>4000)return setError("Shorten founder excerpts to 4,000 characters total.");
-      setTask("founder");setEvidence(text);setError("");
-    }}/>
-    <details onToggle={e=>setOpen(e.currentTarget.open)}>
-      <summary>Potential competitors · {selected.length} selected</summary>
-      {open && <PeerList row={row} selected={selected} onChange={setSelected}/>}
-    </details>
     <div className="research-tools">
-      <select aria-label="Report type" value={task} disabled={busy} onChange={e=>{setTask(e.target.value);setEvidence("");setError("");}}>
+      <label className="report-picker">Report type <select aria-label="Report type" value={task} disabled={busy} onChange={e=>choose(e.target.value)}>
         <option value="messages">Email and LinkedIn drafts</option><option value="competitors">Competitor comparison</option><option value="proposal">Personalized proposal</option>
         <option value="gtm">GTM opportunity analysis</option>
         {(!row.source||row.domain) && <option value="team">Founder lookup · {row.source?"Website":"YC"}</option>}<option value="founder">Founder brief</option>
         {row.domain && <option value="site">Website conversion audit</option>}
         <option value="brief">Market brief</option>
-      </select>
-      {task==="competitors" && <p>{selected.length ? "Comparing with "+selected.map(p=>p.name).join(", ") : "Choose companies under Potential competitors above."}</p>}
+      </select></label>
+      {task==="competitors" && <div className="proposal-fields">
+        <strong>{selected.length ? "Comparing with "+selected.map(p=>p.name).join(", ") : "Select one to three companies to enable comparison."}</strong>
+        <PeerList row={row} selected={selected} onChange={items=>{if(!busy)setSelected(items);}}/>
+      </div>}
       {task==="proposal" && <div className="proposal-fields">
         <label className="evidence">Your name
           <input maxLength={80} disabled={busy} value={sender} onChange={e=>setSender(e.target.value)}/>
@@ -125,7 +121,7 @@ export function Analysis({ row,initialTask="brief" }: { row: Company;initialTask
       {(task==="gtm" || task==="proposal") && <div className="proposal-fields">
         <strong>Growth experiment preferences</strong>
         {Object.entries(plan).map(([label,value])=><label key={label} className="evidence">{label}
-          <textarea rows={1} maxLength={140} disabled={busy} value={value}
+          <textarea placeholder={label==="Target buyer"?"Early-stage SaaS founders and small product teams":label==="Activation goal"?"Increase first successful product actions":undefined} rows={2} maxLength={500} disabled={busy} value={value}
             onChange={e=>setPlan({...plan,[label]:e.target.value})}/>
         </label>)}
         <small>Optional. These preferences go to Gemini with this report.</small>
@@ -152,8 +148,8 @@ export function Analysis({ row,initialTask="brief" }: { row: Company;initialTask
         <textarea rows={3} maxLength={1600} value={experiment} disabled={busy} onChange={e=>setExperiment(e.target.value)}/>
       </label>}
       {task==="team" ? <p>Ask Gemini to read the <a href={row.source?row.site:profile(row)} target="_blank" rel="noreferrer">{row.source?"company homepage":"YC company profile"} ↗</a>. Uses one request and URL context. Check names and roles against the original before using them. If unavailable, use Founder brief with public excerpts.</p> : task==="site" ? <p>Ask Gemini to read the public homepage of <strong>{row.domain}</strong>. Uses URL context and may consume additional input tokens.</p> :
-      <label className="evidence">{task==="messages" ? "Reviewed proposal" : task==="founder" ? "Public founder bio and source" : task==="proposal" ? "Public proposal context" : "Public product details (optional)"}
-        <textarea maxLength={4000} rows={3} disabled={busy} value={evidence} onChange={e=>setEvidence(e.target.value)} />
+      <label className="evidence">{task==="messages" ? "Reviewed proposal" : task==="founder" ? "Public founder bio and source" : task==="proposal" ? "Public observation about this company (required)" : "Public product details (optional)"}
+        <textarea placeholder={task==="proposal"?"Example: The homepage offers a free trial for small teams.":undefined} maxLength={4000} rows={3} disabled={busy} value={evidence} onChange={e=>setEvidence(e.target.value)} />
         <small>Gemini receives directory facts, this text and any active report preferences. Use public information only.</small>
       </label>}
       {task==="proposal" && <details className="proposal-fields">
@@ -163,7 +159,7 @@ export function Analysis({ row,initialTask="brief" }: { row: Company;initialTask
       </details>}
       {payload.length>4000 && <p role="alert">Shorten inputs by {payload.length-4000} characters.</p>}
       <button className="primary" disabled={busy || payload.length>4000 || (task==="competitors" && !selected.length) || ((task==="messages" || task==="founder" || task==="proposal") && !evidence.trim())} onClick={run}>
-        {busy ? "Preparing…" : reports[task] ? "Regenerate with Gemini" : "Generate with Gemini"}
+        {busy ? "Preparing…" : reports[task] ? "Regenerate with Gemini" : ({team:"Research founders with Gemini",competitors:"Generate competitor report",gtm:"Generate GTM analysis",proposal:"Generate personalized proposal"}[task]||"Generate with Gemini")}
       </button>
     </div>
     {error && <p role="alert">{error}</p>}
@@ -211,5 +207,22 @@ export function Analysis({ row,initialTask="brief" }: { row: Company;initialTask
         <PrintReport title={row.name+" · Previous proposal"} text={v.text}/>
       </details>)}
     </details>}
+    <h3>Evidence and sources</h3>
+    <Signals row={row} apply={text=>{
+      if(busy || (evidence && !confirm("Replace the current input with these public observations?")))return;
+      if(text.length>4000)return setError("Select fewer observations to stay within 4,000 characters.");
+      setTask("gtm");setEvidence(text);setError("");
+    }}/>
+    <Founders recipient={recipient} report={task==="team" ? reports.team : ""} row={row} target={text=>{
+      if(!text){setRecipient("");setError("Founder details changed. Choose the updated recipient before generating a personalized proposal.");return;}
+      if(busy || (recipient && !confirm("Replace the current recipient?")))return;
+      if(task!=="proposal" && evidence && !confirm("Clear current input and open the proposal form?"))return;
+      if(task!=="proposal")setEvidence("");
+      setTask("proposal");setRecipient(text);setError("");
+    }} useEvidence={text=>{
+      if(busy || (evidence && !confirm("Replace the current input with founder evidence?")))return;
+      if(text.length>4000)return setError("Shorten founder excerpts to 4,000 characters total.");
+      setTask("founder");setEvidence(text);setError("");
+    }}/>
     <ResearchPack row={row} reports={reports} history={history}/></section>;
 }
