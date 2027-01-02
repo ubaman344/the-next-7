@@ -1,4 +1,5 @@
 import { downloadShortlist } from "./ResearchPreview";
+import { Shortlists } from "./Shortlists";
 import { Comparison } from "./Comparison";
 import { BatchReport } from "./BatchReport";
 import { defaults,filterSaved,picksFor } from "./saved";
@@ -70,6 +71,7 @@ export function Listings({ rows = [], savedOnly = false }: {
         <button onClick={()=>refine(defaults)}>Reset filters</button>
         <small role="status">{matches.length} of {bookmarks.length} saved</small>
       </div>}
+      {savedOnly && <Shortlists bookmarks={bookmarks} picked={picked} open={setIds}/>}
       {savedOnly && bookmarks.length>0 && <section className="selection saved-picks" aria-label="Saved shortlist">
         <strong>Compare across batches · {picks.length} of 5</strong>
         <div className="pick-tools">

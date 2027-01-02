@@ -154,3 +154,7 @@ For a batch search select two to five companies and expand Compare directory fac
 Use Saved to search bookmarked companies by name, domain, city or tag. Narrow by batch, industry and hiring signal. Unknown team sizes sort last. Pick up to five across batches. The comparison retains picks through filter changes until leaving Saved. Clear shortlist leaves bookmarks intact.
 
 Directory facts, CSV and printing are local once the directory loads. Research founders opens the form. Only explicitly generating an AI report uses Gemini quota.
+
+On Saved, select up to five bookmarks and choose Save as shortlist. My shortlists stores names and ordered company IDs locally. Opening a list skips missing bookmarks. Updating replaces the stored selection. Deleting a list keeps the bookmarks.
+
+Gemini comparison requests use a selected growth focus and exclude hiring data from the ranking input. Hiring remains visible in directory facts. Each focus has a separate session cache. Check suggested metrics and hypotheses against the included YC sources before outreach.

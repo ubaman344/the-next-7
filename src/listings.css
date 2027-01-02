@@ -83,3 +83,8 @@
 .saved-check input {accent-color:var(--action);}
 .saved-picks .pick-tools {margin-bottom:.7rem;}
 .saved-picks button {white-space:normal; max-width:100%; overflow-wrap:anywhere;}
+.named-lists {padding:.8rem 0; overflow-wrap:anywhere;}
+.named-lists small {margin-left:.65rem;}
+.named-lists summary {margin-top:.75rem; cursor:pointer; font-weight:600; color:var(--action);}
+.named-lists details > div {display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.6rem;}
+.named-lists button {max-width:100%; white-space:normal; overflow-wrap:anywhere;}

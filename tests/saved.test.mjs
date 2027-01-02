@@ -16,3 +16,12 @@ test("compare across batches in selection order, dropping duplicates and removed
   assert.deepEqual(picksFor(saved,[9,2,2,1,7,4,3,5]).map(r=>r.id),[2,1,7,4,3]);
   assert.deepEqual(picksFor([], [1]),[]);
 });
+import {putList} from "../src/saved.ts";
+test("shortlist updates preserve order, reject conflicting names and leave originals intact",()=>{
+  const first=putList([]," AI teams ",[3,1]);
+  assert.throws(()=>putList(first,"ai TEAMS",[2]));
+  const renamed=putList(first,"Demo",[3,1],"AI teams");
+  assert.deepEqual(putList(renamed,"Demo",[2,4],"Demo"),[{name:"Demo",ids:[2,4]}]);
+  assert.deepEqual(first,[{name:"AI teams",ids:[3,1]}]);
+  for(const ids of [[],[1,1],[1,2,3,4,5,6],["1"]])assert.throws(()=>putList([],"Demo",ids));
+});
