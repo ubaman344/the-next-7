@@ -1,3 +1,4 @@
+import { defaults,filterSaved } from "./saved";
 import { Profile } from "./Profile";
 import { useState } from "react";
 import { profile, type Company } from "./yc";
@@ -20,13 +21,18 @@ export function Listings({ rows = [], savedOnly = false }: {
   rows?: Company[]; savedOnly?: boolean;
 }) {
   const [saved, setSaved] = useState(readSaved);
+  const [filters,setFilters]=useState(defaults);
   const [limit, setLimit] = useState(pageSize);
   const [error, setError] = useState(false);
   const feed = useDirectory("", savedOnly && saved.length > 0);
   if (feed.loading) return <p>Loading saved companies…</p>;
   if (feed.failed) return <button onClick={feed.retry}>Reload saved companies</button>;
-  const matches = savedOnly ? feed.rows.filter(row => saved.includes("yc:" + row.id) || saved.includes(row.domain)) : rows;
+  const bookmarks = savedOnly ? feed.rows.filter(row => saved.includes("yc:" + row.id) || saved.includes(row.domain)) : rows;
 
+  const matches=savedOnly?filterSaved(bookmarks,filters):rows;
+  function refine(patch:Partial<typeof defaults>){
+    setFilters({...filters,...patch});setLimit(pageSize);
+  }
   function toggle(domain: string) {
     const next = saved.includes(domain) ? saved.filter(id => id !== domain) : [...saved, domain];
     try {
@@ -40,9 +46,26 @@ export function Listings({ rows = [], savedOnly = false }: {
 
   return (
     <section className="listings" aria-label="Startup listings">
+      {savedOnly && bookmarks.length>0 && <div className="saved-tools">
+        <input type="search" placeholder="Name, domain, city or tag" aria-label="Search bookmarks" value={filters.query} onChange={e=>refine({query:e.target.value})}/>
+        <select aria-label="Saved batch" value={filters.batch} onChange={e=>refine({batch:e.target.value})}>
+          <option value="">All batches</option>
+          {[...new Set(bookmarks.map(r=>r.period))].sort().map(b=><option key={b}>{b}</option>)}
+        </select>
+        <select aria-label="Saved industry" value={filters.industry} onChange={e=>refine({industry:e.target.value})}>
+          <option value="">All industries</option>
+          {[...new Set(bookmarks.map(r=>r.industry))].sort().map(b=><option key={b}>{b}</option>)}
+        </select>
+        <label><input type="checkbox" checked={filters.hiring} onChange={e=>refine({hiring:e.target.checked})}/> Hiring listed</label>
+        <select aria-label="Sort bookmarks" value={filters.sort} onChange={e=>refine({sort:e.target.value})}>
+          {["Directory order","Name","Largest team","Smallest team"].map(s=><option key={s}>{s}</option>)}
+        </select>
+        <button onClick={()=>refine(defaults)}>Reset filters</button>
+        <small role="status">{matches.length} of {bookmarks.length} saved</small>
+      </div>}
       {error && <p role="alert">Could not update bookmarks. Check browser storage permissions.</p>}
       {matches.length === 0 && <p>{savedOnly
-        ? "Bookmark a startup to see it here."
+        ? bookmarks.length ? "No saved startups match. Reset filters to see all." : "Bookmark a startup to see it here."
         : "No matches. Try another batch or clear your filters."}</p>}
       {matches.slice(0, limit).map(row => {
         const { name, domain, description, industry, city, size } = row;

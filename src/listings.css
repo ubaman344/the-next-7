@@ -74,3 +74,7 @@
 }
 .feed a { color: inherit; }
 .feed button { min-height: 2.5rem; padding: .3rem .75rem; }
+.saved-tools {display:flex; flex-wrap:wrap; gap:.7rem; align-items:center; padding:1rem; border-radius:var(--radius); background:var(--toolbar); margin-block:1rem;}
+.saved-tools input[type=search] {flex:1 1 15rem; min-width:0;}
+.saved-tools select {max-width:100%;}
+.saved-tools input[type=checkbox] {accent-color:var(--action);}
