@@ -30,7 +30,7 @@ function Shortlist({selected,start,end}:{selected:Company[];start:number;end:num
     <section className="selection" aria-label="Research selection" aria-live="polite">
       <strong>{selected.length ? selected.length + " of " + (end - start + 1) + " requested startups" :
         "No companies match this request."}</strong>
-      <p className="metadata">YC OSS · Unofficial public listings. Review the selection before requesting AI analysis.</p>
+      <p className="metadata">Public directory listings. Review the selection before requesting AI analysis.</p>
       {selected.length>0 && <div className="pick-tools">
         <strong>{chosen.length} of 5 selected</strong>
         <button type="button" onClick={()=>setChosen(chosen.length?[]:selected.slice(0,5).map(r=>r.id))}>{chosen.length?"Clear selection":"Select first five"}</button>
@@ -43,11 +43,11 @@ function Shortlist({selected,start,end}:{selected:Company[];start:number;end:num
         {selected.map(row => (
           <li key={row.id}>
             <Profile row={row} shortcut/>
-            <p className="metadata">{row.industry} · {row.size ? "Team of "+row.size : "Team size unknown"}</p>
+            <p className="metadata">{row.investor} · {row.industry} · {row.size ? "Team of "+row.size : "Team size unknown"}</p>
             {row.hiring && <small className="hiring-signal">Hiring listed · YC</small>}<p>{row.description}</p>
             {row.site && <a href={row.site} target="_blank" rel="noopener noreferrer">Website ↗</a>}
             <a href={profile(row)}
-              target="_blank" rel="noopener noreferrer">YC profile ↗</a>
+              target="_blank" rel="noopener noreferrer">{row.source?"Investor portfolio":"Directory source"} ↗</a>
             <label className="pick"><input type="checkbox" checked={chosen.includes(row.id)}
               disabled={chosen.length>=5 && !chosen.includes(row.id)}
               onChange={e=>setChosen(e.target.checked?[...chosen,row.id]:chosen.filter(id=>id!==row.id))}/>
@@ -61,8 +61,8 @@ function Shortlist({selected,start,end}:{selected:Company[];start:number;end:num
 }
 
 export function downloadShortlist(picks:Company[]){
-    const data=[["Company","Batch","Industry","Team","Hiring","Website","YC profile"],
-      ...picks.map(r=>[r.name,r.period,r.industry,String(r.size||"Unknown"),r.hiring?"Listed":"Unconfirmed",r.site||"",profile(r)])];
+    const data=[["Company","Investor","Batch or year","Industry","Team","Hiring","Website","Directory source"],
+      ...picks.map(r=>[r.name,r.investor,r.period,r.industry,String(r.size||"Unknown"),r.hiring?"Listed":"Unconfirmed",r.site||"",profile(r)])];
     const blob=new Blob(["\uFEFF",data.map(line=>line.map(quote).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="the-next-7-shortlist.csv";a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),1000);

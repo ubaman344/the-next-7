@@ -6,13 +6,13 @@ import { lookupTerm,rankMatches } from "./lookup";
 export function CompanySearch({hash}:{hash:string}){
   let term="";
   try{term=lookupTerm(decodeURIComponent(hash.slice("#company/".length)));}catch{/* invalid link */}
-  const feed=useDirectory("",!!term);
+  const feed=useDirectory("",!!term,"all investors");
   const matches=useMemo(()=>rankMatches(feed.rows,term),[feed.rows,term]);
   useEffect(()=>window.scrollTo(0,0),[hash]);
   return <section className="results">
     <div className="results-heading">
       <a href="#home">← New search</a>
-      <h1>Find a YC startup</h1>
+      <h1>Find a startup</h1>
       <form className="range-editor" onSubmit={e=>{
         e.preventDefault();
         const input=e.currentTarget.elements.namedItem("company") as HTMLInputElement;
@@ -25,9 +25,10 @@ export function CompanySearch({hash}:{hash:string}){
         <button>Find company</button>
       </form>
     </div>
-    {!term?<p>Enter a company to begin.</p>:feed.loading?<p role="status">Searching YC batches…</p>:
+    <small>YC OSS and public Antler, a16z and Techstars listings. Coverage varies. Each investor listing has its own notes.</small>
+    {!term?<p>Enter a company to begin.</p>:feed.loading && !matches.length?<p role="status">Searching portfolios…</p>:
       feed.failed?<button onClick={feed.retry}>Directory unavailable · Retry</button>:
-      <><p role="status">{matches.length} {matches.length===1?"match":"matches"} across YC batches · YC OSS</p>
-        {matches.length?<Listings rows={matches}/>:<p>Try a shorter name or another domain.</p>}</>}
+      <><p role="status">{matches.length} {matches.length===1?"match":"matches"} across investor listings {feed.loading?"· Searching more…":""}{feed.errors.length?" · Unavailable: "+feed.errors.join(", "):""}</p>
+        {matches.length?<Listings key={term} rows={matches}/>:<p>Try a shorter name or another domain. Coverage is partial, especially for Techstars.</p>}</>}
   </section>;
 }

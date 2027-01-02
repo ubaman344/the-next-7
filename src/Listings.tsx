@@ -29,8 +29,8 @@ export function Listings({ rows = [], savedOnly = false }: {
   const [filters,setFilters]=useState(defaults);
   const [limit, setLimit] = useState(pageSize);
   const [error, setError] = useState(false);
-  const feed = useDirectory("", savedOnly && saved.length > 0);
-  if (feed.loading) return <p>Loading saved companies…</p>;
+  const feed = useDirectory("", savedOnly && saved.length > 0,saved.some(id=>id.startsWith("yc:-"))?"all investors":"Y Combinator");
+  if (feed.loading && !feed.rows.length) return <p>Loading saved companies…</p>;
   if (feed.failed) return <button onClick={feed.retry}>Reload saved companies</button>;
   const bookmarks = savedOnly ? feed.rows.filter(row => saved.includes("yc:" + row.id) || saved.includes(row.domain)) : rows;
 
@@ -54,6 +54,7 @@ export function Listings({ rows = [], savedOnly = false }: {
 
   return (
     <section className="listings" aria-label="Startup listings">
+      {feed.errors.length>0 && <p>Unavailable: {feed.errors.join(", ")} <button onClick={feed.retry}>Retry</button></p>}
       {savedOnly && bookmarks.length>0 && <div className="saved-tools">
         <input type="search" placeholder="Name, domain, city or tag" aria-label="Search bookmarks" value={filters.query} onChange={e=>refine({query:e.target.value})}/>
         <select aria-label="Saved batch" value={filters.batch} onChange={e=>refine({batch:e.target.value})}>
@@ -101,12 +102,12 @@ export function Listings({ rows = [], savedOnly = false }: {
               {row.logo && <img loading="lazy" referrerPolicy="no-referrer" alt="" src={row.logo}
                 onError={e => { e.currentTarget.hidden = true; }} />}
             </div>
-            <div className="identity"><Profile row={row} shortcut={savedOnly}/><span>{domain}</span>
+            <div className="identity"><Profile row={row} shortcut={savedOnly||!!row.source}/><span>{domain}</span>
               {savedOnly && <label className="saved-check"><input type="checkbox" checked={picked.includes(row.id!)}
                 disabled={picked.length>=5 && !picked.includes(row.id!)}
                 onChange={e=>setIds(e.target.checked?[...picked,row.id!]:picked.filter(n=>n!==row.id))}/> Compare {name}</label>}</div>
             <p className="description">{description}</p>
-            <p className="metadata">{[industry, city, size ? size + (size === 1 ? " person" : " people") : "", row.period, row.status].filter(Boolean).join("  ·  ")}</p>
+            <p className="metadata">{[row.investor,industry, city, size ? size + (size === 1 ? " person" : " people") : "", row.period, row.status].filter(Boolean).join("  ·  ")}</p>
             <div className="row-actions">
               <button aria-label={"Bookmark " + name} aria-pressed={marked} onClick={() => toggle(id,row.id)}>
                 <svg viewBox="0 0 28 32" fill={marked ? "currentColor" : "none"} aria-hidden="true">

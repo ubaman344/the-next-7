@@ -1,5 +1,5 @@
 import { ResearchPreview } from "./ResearchPreview";
-import { useBatches, useDirectory } from "./directory";
+import { portfolios, useBatches, useDirectory } from "./directory";
 import { Listings } from "./Listings";
 import { matchingStartups } from "./startups";
 import { useState } from "react";
@@ -11,7 +11,7 @@ const years = Array.from({ length: new Date().getFullYear() - 2004 },
   (_, index) => new Date().getFullYear() - index);
 
 export function Filters({ investor }: { investor: string }) {
-  const yc = investor === "Y Combinator" || investor === "all investors";
+  const yc = investor === "Y Combinator";
   const batches = useBatches(yc);
   const [period, setPeriod] = useState(yc ? "Winter 2026" : "");
   const [order, setOrder] = useState("");
@@ -25,9 +25,10 @@ export function Filters({ investor }: { investor: string }) {
   const count = [location.trim(), team, status].filter(Boolean).length;
   const criteria = [query.trim(), period, industry, location.trim(), team && team + " people", status]
     .filter(Boolean).join(", ");
-  const feed = useDirectory(period, yc);
+  const feed = useDirectory(period, true, investor);
   const rows = matchingStartups({ query, investor, period, industry, location, team, status }, feed.rows);
-  const options = [...new Set([...industries, ...feed.rows.map(row => row.industry), industry])].filter(Boolean);
+  const availableYears=yc?years:Array.from({length:years.length+6},(_,i)=>new Date().getFullYear()-i);
+  const options = [...new Set([...(yc?industries:[]), ...feed.rows.map(row => row.industry), industry])].filter(Boolean);
   if (order === "name") rows.sort((a,b) => a.name.localeCompare(b.name));
   if (order === "largest") rows.sort((a,b) => b.size - a.size);
   if (order === "smallest") rows.sort((a,b) => (a.size || Infinity) - (b.size || Infinity));
@@ -40,7 +41,7 @@ export function Filters({ investor }: { investor: string }) {
         <select aria-label={yc ? "Year and batch" : "Year"} value={period}
           onChange={e => setPeriod(e.target.value)}>
           <option value="">All years</option>
-          {years.filter(year => !batches.length || batches.some(b => b.endsWith(String(year)))).map(year => yc ? (
+          {availableYears.filter(year => !batches.length || batches.some(b => b.endsWith(String(year)))).map(year => yc ? (
             <optgroup key={year} label={String(year)}>
               <option value={year}>All {year}</option>
               {["Winter", "Spring", "Summer", "Fall"].filter(s => !batches.length || batches.includes(s + " " + year)).map(season =>
@@ -73,13 +74,13 @@ export function Filters({ investor }: { investor: string }) {
       <div id="advanced" hidden={!expanded}>
         <label>Location<input placeholder="City or country" value={location}
           onChange={e => setLocation(e.target.value)} /></label>
-        <label>Team size<select value={team} onChange={e => setTeam(e.target.value)}>
+        {(yc||investor==="all investors") && <label>Team size<select value={team} onChange={e => setTeam(e.target.value)}>
           <option value="">Any size</option>
           {["1–5", "6–10", "11–50", "51–200", "201+"].map(size => <option key={size}>{size}</option>)}
-        </select></label>
+        </select></label>}
         <label>Status<select value={status} onChange={e => setStatus(e.target.value)}>
           <option value="">Any status</option>
-          <option>Active</option><option>Acquired</option><option>Public</option><option>Inactive</option>
+          {[...new Set(feed.rows.map(r=>r.status))].map(s=><option key={s}>{s}</option>)}
         </select></label>
         <button onClick={() => { setLocation(""); setTeam(""); setStatus(""); }}>Clear advanced</button>
       </div>
@@ -88,12 +89,19 @@ export function Filters({ investor }: { investor: string }) {
         <p>{prompt}</p>
         {preview && <ResearchPreview rows={rows} />}
       </div>
-      {!yc ? <p className="feed">Only YC is connected so far.</p> :
-        feed.loading ? <p className="feed" role="status">Loading YC companies…</p> :
-        feed.failed ? <p className="feed" role="alert">YC OSS is unavailable. <button onClick={feed.retry}>Retry</button></p> :
+      {!yc && <div className="portfolio-info">
+        <p>Public portfolio listings · Partial coverage. Years reflect each source’s listing or initial investment year. Team and hiring data may be unavailable.</p>
+        {portfolios.filter(([,name])=>investor===name||investor==="all investors").map(([key,name,url])=>
+          <a key={key} href={url} target="_blank" rel="noreferrer">{name} ↗</a>)}
+        {investor==="all investors" && <p>Includes YC OSS. A company backed by multiple investors may appear more than once.</p>}
+      </div>}
+      {feed.errors.length>0 && <p role="alert">Unavailable · {feed.errors.join(", ")} <button onClick={feed.retry}>Retry</button></p>}
+      {
+        feed.loading && !feed.rows.length ? <p className="feed" role="status">Loading startups…</p> :
+        feed.failed ? null :
         <>
           <div className="feed">
-            <span>{rows.length} of {feed.rows.length} · <a href="https://github.com/yc-oss/api" target="_blank" rel="noreferrer">YC OSS</a> · Unofficial · Loaded {feed.time}</span>
+            <span>{rows.length} of {feed.rows.length} · {yc?"YC OSS · Unofficial":investor} · {feed.loading?"Loading more…":"Loaded"} {feed.time}</span>
             <select aria-label="Sort companies" value={order} onChange={e => setOrder(e.target.value)}>
               <option value="">Directory order</option><option value="name">Name A–Z</option>
               <option value="smallest">Smallest teams</option><option value="largest">Largest teams</option>

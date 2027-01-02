@@ -1,3 +1,4 @@
+import { portfolio } from "./portfolio.mjs";
 import { analyze } from "./ai.mjs";
 import { workspace } from "./workspace.mjs";
 import { guard } from "./auth.mjs";
@@ -14,6 +15,7 @@ export default {
       if(path==="/api/analyze" && request.headers.get("Origin")!==url.origin)
         return new Response("Origin rejected",{status:403});
     }
+    if(path.startsWith("/api/portfolio/"))return portfolio(request);
     if(path==="/api/mode")return Response.json({privateMode},{headers:{"Cache-Control":"no-store"}});
     if(path==="/api/analyze")return analyze(request,env);
     if(path==="/api/workspace")return workspace(request,env.DB);

@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 
 const versionKey = "tn7:revision";
 function snapshot() {
-  return Object.fromEntries(Object.keys(localStorage).filter(k => /^tn7:(saved|notes:\d+)$/.test(k))
+  return Object.fromEntries(Object.keys(localStorage).filter(k => /^tn7:(saved|notes:-?\d+)$/.test(k))
     .map(k => [k, localStorage.getItem(k)!]));
 }
 

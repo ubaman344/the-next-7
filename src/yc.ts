@@ -1,4 +1,5 @@
 export type Company = {
+  source?:string;
   name: string; slug: string; domain: string; industry: string; city: string;
   size: number; description: string; investor: string; period: string; status: string;
   category?: string; launched?: string;
@@ -53,5 +54,5 @@ export function feedPath(period: string) {
 }
 
 export function profile(row: Company) {
-  return "https://www.ycombinator.com/companies/" + encodeURIComponent(row.slug);
+  return row.source || "https://www.ycombinator.com/companies/" + encodeURIComponent(row.slug);
 }

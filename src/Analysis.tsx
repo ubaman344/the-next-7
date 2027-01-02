@@ -2,6 +2,7 @@ import { channels, emailParts } from "./channels";
 import { ResearchPack } from "./ResearchPack";
 import { profile } from "./yc";
 import { PeerList } from "./PeerList";
+import { Signals } from "./Signals";
 import { Founders } from "./Founders";
 import { PrintReport } from "./PrintReport";
 import { useState } from "react";
@@ -65,9 +66,9 @@ export function Analysis({ row,initialTask="brief" }: { row: Company;initialTask
     if (reports[task] && !confirm("Replace the current report, including any edits?")) return;
     setBusy(true); setError("");
     try {
-      const input = task==="team" ? profile(row) : task==="site" ? "" : payload;
+      const input = task==="team" ? (row.source?row.site||"":profile(row)) : task==="site" ? "" : payload;
       const alternatives = task==="competitors" ? selected : undefined;
-      const result = await analyze(row,task,input,alternatives);
+      const result = await analyze(row,task==="team" && row.source?"homepageTeam":task,input,alternatives);
       const summary = alternatives?.map(p=>p.name+" · "+p.domain).join("\n");
       const inputs = {...history,[task]:{date:new Date().toISOString(),references:alternatives?.map(p=>p.name+" · "+profile(p)),context:[summary,input].filter(Boolean).join("\n")}};
       setHistory(inputs);
@@ -84,6 +85,11 @@ export function Analysis({ row,initialTask="brief" }: { row: Company;initialTask
   return <section className="analysis">
     <h3>AI research</h3>
     <small>Uses the supplied directory facts. Verify generated hypotheses before outreach.</small>
+    <Signals row={row} apply={text=>{
+      if(busy || (evidence && !confirm("Replace the current input with these public observations?")))return;
+      if(text.length>4000)return setError("Select fewer observations to stay within 4,000 characters.");
+      setTask("gtm");setEvidence(text);setError("");
+    }}/>
     <Founders recipient={recipient} report={task==="team" ? reports.team : ""} row={row} target={text=>{
       if(!text){setRecipient("");setError("Founder details changed. Choose the updated recipient before generating a personalized proposal.");return;}
       if(busy || (recipient && !confirm("Replace the current recipient?")))return;
@@ -103,7 +109,7 @@ export function Analysis({ row,initialTask="brief" }: { row: Company;initialTask
       <select aria-label="Report type" value={task} disabled={busy} onChange={e=>{setTask(e.target.value);setEvidence("");setError("");}}>
         <option value="messages">Email and LinkedIn drafts</option><option value="competitors">Competitor comparison</option><option value="proposal">Personalized proposal</option>
         <option value="gtm">GTM opportunity analysis</option>
-        <option value="team">Founder lookup · YC</option><option value="founder">Founder brief</option>
+        {(!row.source||row.domain) && <option value="team">Founder lookup · {row.source?"Website":"YC"}</option>}<option value="founder">Founder brief</option>
         {row.domain && <option value="site">Website conversion audit</option>}
         <option value="brief">Market brief</option>
       </select>
@@ -145,7 +151,7 @@ export function Analysis({ row,initialTask="brief" }: { row: Company;initialTask
       {task==="proposal" && <label className="evidence">Proposed experiment (optional, shared with Gemini)
         <textarea rows={3} maxLength={1600} value={experiment} disabled={busy} onChange={e=>setExperiment(e.target.value)}/>
       </label>}
-      {task==="team" ? <p>Ask Gemini to read the <a href={profile(row)} target="_blank" rel="noreferrer">YC company profile ↗</a>. Uses one request and URL context. Check names and roles against the original before using them. If unavailable, use Founder brief with public excerpts.</p> : task==="site" ? <p>Ask Gemini to read the public homepage of <strong>{row.domain}</strong>. Uses URL context and may consume additional input tokens.</p> :
+      {task==="team" ? <p>Ask Gemini to read the <a href={row.source?row.site:profile(row)} target="_blank" rel="noreferrer">{row.source?"company homepage":"YC company profile"} ↗</a>. Uses one request and URL context. Check names and roles against the original before using them. If unavailable, use Founder brief with public excerpts.</p> : task==="site" ? <p>Ask Gemini to read the public homepage of <strong>{row.domain}</strong>. Uses URL context and may consume additional input tokens.</p> :
       <label className="evidence">{task==="messages" ? "Reviewed proposal" : task==="founder" ? "Public founder bio and source" : task==="proposal" ? "Public proposal context" : "Public product details (optional)"}
         <textarea maxLength={4000} rows={3} disabled={busy} value={evidence} onChange={e=>setEvidence(e.target.value)} />
         <small>Gemini receives directory facts, this text and any active report preferences. Use public information only.</small>
@@ -193,7 +199,7 @@ export function Analysis({ row,initialTask="brief" }: { row: Company;initialTask
     </section>}
     {task==="messages" && reports.messages && !pair && <p>For separate copies, put EMAIL: and LINKEDIN: on their own lines before each draft.</p>}
     {(task==="proposal" || task==="messages") && reports[task] && <CopyDraft key={task+reports[task]} text={reports[task]}/>}
-    {reports[task] && <PrintReport title={row.name + " · " + ({messages:"Outreach drafts",team:"YC founder lookup",competitors:"Competitor comparison",site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
+    {reports[task] && <PrintReport title={row.name + " · " + ({messages:"Outreach drafts",team:"Founder lookup",competitors:"Competitor comparison",site:"Website conversion audit",brief:"Market brief",gtm:"GTM analysis",proposal:"30-day proposal",founder:"Founder brief"}[task] || "Research")} text={reports[task]} />}
     {task==="proposal" && reports.proposal && <button type="button" disabled={busy} onClick={()=>{
       setEvidence(reports.proposal);setTask("messages");setError("");
     }}>Prepare email and LinkedIn drafts</button>}

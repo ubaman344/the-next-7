@@ -40,7 +40,7 @@ export function ResearchBar() {
           </svg>
         </button>
       </div>
-      <a className="company-search-link" href="#company/">Find by company name, domain or YC profile →</a>
+      <a className="company-search-link" href="#company/">Search across investors by name or domain →</a>
       <p role="status">{request === null && "Try “Research the first 5 startups from YC Winter 2026” or “YC W26, companies 2–4”. Enter just a batch for the first five, or use “YC W26 company 7”."}</p>
     </form>
   );

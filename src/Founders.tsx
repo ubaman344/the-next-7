@@ -29,7 +29,7 @@ export function Founders({row, useEvidence, target,report,recipient}:{recipient:
   return <>
     {report && <section className="team-review">
       <strong>Review founder matches</strong>
-      <p>Check against the <a href={profile(row)} target="_blank" rel="noreferrer">original YC listing ↗</a> before saving.</p>
+      <p>Check against the <a href={(row.source && row.site || profile(row))} target="_blank" rel="noreferrer">original source ↗</a> before saving.</p>
       {!suggestions.length && <p>No labeled matches. Check the full report below or add a founder manually.</p>}
       {suggestions.map((person,i)=><article key={i}>
         <strong>{person.name}</strong> · {person.role || "Role unknown"}
@@ -40,8 +40,8 @@ export function Founders({row, useEvidence, target,report,recipient}:{recipient:
         {people.some(p=>p.name.trim().toLowerCase()===person.name.toLowerCase()) ?
           <p>Already in Founders and sources</p> :
           <button type="button" onClick={()=>{
-            if(!confirm("Have you checked "+person.name+" and their role on YC? Only name and role will be added."))return;
-            save([...people,{name:person.name,role:person.role,source:profile(row),
+            if(!confirm("Have you checked "+person.name+" and their role at the original source? Only name and role will be added."))return;
+            save([...people,{name:person.name,role:person.role,source:(row.source && row.site || profile(row)),
               date:new Date().toISOString().slice(0,10),bio:person.name+" · "+(person.role||"Listed founder")}]);
           }}>Save checked founder</button>}
         {person.question && <p>Suggested question · {person.question}</p>}
@@ -72,8 +72,8 @@ export function Founders({row, useEvidence, target,report,recipient}:{recipient:
     </fieldset>)}
 
     <button onClick={()=>save([...people,{...empty,date:new Date().toISOString().slice(0,10)}])}>Add founder</button>
-    <button type="button" onClick={()=>save([...people,{...empty,source:profile(row),date:new Date().toISOString().slice(0,10)}])}>Add from YC source</button>
-    <a href={profile(row)} target="_blank" rel="noreferrer">Check YC listing ↗</a>
+    <button type="button" onClick={()=>save([...people,{...empty,source:(row.source && row.site || profile(row)),date:new Date().toISOString().slice(0,10)}])}>Add from source</button>
+    <a href={(row.source && row.site || profile(row))} target="_blank" rel="noreferrer">Check source ↗</a>
     {people.length>0 && <button onClick={()=>{
       try {const text=founderEvidence(people);setError("");useEvidence(text);}
       catch(e){setError((e as Error).message);}

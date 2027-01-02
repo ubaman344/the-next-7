@@ -11,7 +11,7 @@ export async function workspace(req,db){
     if(Number(req.headers.get("content-length"))>1500000)return reply({},413);
     const {version,records}=await req.json();
     if(!Number.isSafeInteger(version)||!records||Array.isArray(records)||typeof records!=="object"||
-      !Object.entries(records).every(([k,v])=>/^tn7:(saved|notes:\d+)$/.test(k)&&typeof v==="string"))
+      !Object.entries(records).every(([k,v])=>/^tn7:(saved|notes:-?\d+)$/.test(k)&&typeof v==="string"))
       return reply({},400);
     const data=JSON.stringify(records);
     if(new TextEncoder().encode(data).length>1500000)return reply({},413);

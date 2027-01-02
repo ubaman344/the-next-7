@@ -12,11 +12,11 @@ export function Profile({ row,shortcut=false }: { row: Company;shortcut?:boolean
     <h3><button className="company-link" aria-haspopup="dialog"
       onClick={() => { setTask("brief");setOpen(true); ref.current?.showModal(); }}>{row.name}</button></h3>
     {shortcut && <button type="button" className="founder-shortcut" aria-haspopup="dialog" onClick={()=>{
-      setTask("team");setOpen(true);ref.current?.showModal();
+      setTask(row.source && !row.domain?"founder":"team");setOpen(true);ref.current?.showModal();
     }}>Research founders</button>}
     <dialog onClose={() => setOpen(false)} className="profile" ref={ref} aria-label={row.name}>
       <header>
-        <div><p className="metadata">YC · {row.period}</p><h2>{row.name}</h2></div>
+        <div><p className="metadata">{row.investor} · {row.period}</p><h2>{row.name}</h2></div>
         <button onClick={() => ref.current?.close()} aria-label="Close profile">Close ×</button>
       </header>
       <p>{row.description}</p>
@@ -26,11 +26,12 @@ export function Profile({ row,shortcut=false }: { row: Company;shortcut?:boolean
         <div key={label}><dt>{label}</dt><dd>{value || "Not reported"}</dd></div>)}</dl>
       <nav aria-label="Sources">
         {row.site && <a href={row.site} target="_blank" rel="noreferrer">Website ↗</a>}
-        <a href={profile(row)} target="_blank" rel="noreferrer">YC profile ↗</a>
+        <a href={profile(row)} target="_blank" rel="noreferrer">{row.source?"Investor portfolio":"YC profile"} ↗</a>
         <a href={"https://www.google.com/search?q=" + encodeURIComponent([row.name, row.domain, "founders site:linkedin.com/in"].join(" "))} target="_blank" rel="noreferrer">Find founders ↗</a>
         <a href={"https://www.google.com/search?q=" + encodeURIComponent([row.name, row.domain, "funding announcement"].join(" "))} target="_blank" rel="noreferrer">Funding news ↗</a>
+        <a href={"https://www.google.com/search?q="+encodeURIComponent(row.name+" "+row.domain+" site:linkedin.com/company")} target="_blank" rel="noreferrer">Company LinkedIn ↗</a>
       </nav>
-      <small>Directory data via YC OSS. Verify founder names and funding against original sources.</small>
+      <small>Directory data via {row.source?row.investor:"YC OSS"}. Verify founder names and funding against original sources.</small>
       {open && <Analysis row={row} initialTask={task} />}
       {open && <Notebook row={row} />}
     </dialog>

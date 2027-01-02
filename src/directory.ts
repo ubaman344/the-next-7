@@ -23,26 +23,55 @@ function load(period: string) {
   return result;
 }
 
-export function useDirectory(period: string, enabled = true) {
-  const [attempt, setAttempt] = useState(0);
-  const [data, setData] = useState<{ key: string; rows: Company[]; time: string; failed?: boolean }>();
-  const key = JSON.stringify([period, attempt]);
-  useEffect(() => {
-    if (!enabled) return;
-    let active = true;
-    load(period).then(rows => {
-      if (active) setData({ key, rows: rows.filter(row => row.period.endsWith(period)),
-        time: new Date(cache.get(feedPath(period))?.time ?? Date.now()).toLocaleTimeString() });
-    }).catch(() => {
-      if (active) setData({ key, rows: [], time: "", failed: true });
-    });
-    return () => { active = false; };
-  }, [period, enabled, key]);
-  const current = enabled && data?.key === key ? data : undefined;
-  return { rows: current?.rows ?? [], loading: enabled && !current, failed: current?.failed,
-    time: current?.time, retry: () => { cache.delete(feedPath(period)); setAttempt(n => n + 1); } };
+export const portfolios=[
+  ["antler","Antler","https://www.antler.co/portfolio"],
+  ["a16z","Andreessen Horowitz (a16z)","https://a16z.com/portfolio/"],
+  ["techstars","Techstars","https://www.techstars.com/portfolio"]
+];
+const extra=new Map<string,Promise<Company[]>>();
+function portfolio(key:string){
+  const existing=extra.get(key);
+  if(existing)return existing;
+  const result=fetch("/api/portfolio/"+key,{signal:AbortSignal.timeout(22000)}).then(async r=>{
+    if(!r.ok)throw Error();
+    const data=await r.json();
+    if(!Array.isArray(data)||!data.length)throw Error();
+    return data as Company[];
+  }).catch(e=>{extra.delete(key);throw e;});
+  extra.set(key,result);
+  setTimeout(()=>{if(extra.get(key)===result)extra.delete(key);},600000);
+  return result;
 }
 
+export function useDirectory(period:string,enabled=true,investor="Y Combinator"){
+  const [attempt,setAttempt]=useState(0);
+  const [data,setData]=useState<{key:string;rows:Company[];time:string;errors:string[];loading:boolean}>();
+  const key=JSON.stringify([period,attempt,investor]);
+  const all=investor==="all investors";
+  useEffect(()=>{
+    if(!enabled)return;
+    let active=true;
+    const sources:[string,Promise<Company[]>][]=[];
+    if(all||investor==="Y Combinator")sources.push(["YC OSS",load(period)]);
+    for(const [id,label] of portfolios)if(all||investor===label)sources.push([label,portfolio(id)]);
+    const results:Company[][]=sources.map(()=>[]);
+    const errors:string[]=[];
+    let pending=sources.length;
+    sources.forEach(([name,promise],i)=>{
+      promise.then(rows=>{results[i]=rows.filter(row=>row.period.endsWith(period));},()=>{errors.push(name);})
+        .finally(()=>{
+          pending--;
+          if(active)setData({key,rows:results.flat(),time:new Date().toLocaleTimeString(),errors:[...errors],loading:pending>0});
+        });
+    });
+    return ()=>{active=false;};
+  },[key,enabled,period,investor,all]);
+  const current=enabled && data?.key===key?data:undefined;
+  const rows=current?.rows??[];
+  return {rows,time:current?.time,errors:current?.errors??[],loading:enabled && (!current||current.loading),
+    failed:!!current && !current.loading && current.errors.length>0 && !rows.length,
+    retry:()=>{extra.clear();cache.delete(feedPath(period));setAttempt(v=>v+1);}};
+}
 export function useBatches(enabled: boolean) {
   const [batches, setBatches] = useState<string[]>([]);
   useEffect(() => {

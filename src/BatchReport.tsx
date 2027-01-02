@@ -7,7 +7,7 @@ import { profile, type Company } from "./yc";
 export function BatchReport({rows}: {rows: Company[]}) {
   const [focus,setFocus]=useState("General GTM");
   const [busy,setBusy]=useState(false);
-  const key=JSON.stringify([focus,rows.map(r=>[r.id,r.name,r.domain,r.period,r.size,r.status,r.description,r.industry,r.city,r.category])]);
+  const key=JSON.stringify([focus,rows.map(r=>[r.id,r.name,r.investor,r.domain,r.period,r.size,r.status,r.description,r.industry,r.city,r.category])]);
   return <>
     <label className="compare-focus">Growth focus
       <select value={focus} disabled={busy} onChange={e=>setFocus(e.target.value)}>

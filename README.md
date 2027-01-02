@@ -1,6 +1,6 @@
 # The Next 7
 
-A private workspace for discovering startups, researching their go-to-market strategy and preparing founder outreach.
+A public startup research and outreach workspace. Research stays in the browser by default. Shared browser profiles share local records.
 
 ## First milestone
 
@@ -33,7 +33,7 @@ before reuse. The app uses structured facts and tags rather than republishing fu
 Single batches use the batch endpoint. Year filters, all years and nonempty Saved
 views fetch the larger combined feed. Results follow source order. Loaded time
 is the browser fetch time. Refresh bypasses the ten-minute in-memory cache.
-Only YC is connected. Research previews select records without calling an AI service.
+Research previews select records without calling an AI service. YC OSS supplies YC batches.
 
 ## Test fixtures
 
@@ -164,3 +164,11 @@ Gemini comparison requests use a selected growth focus and exclude hiring data f
 In a generated comparison open Plan a growth experiment. Check the suggested company, change and metric, then save to Outreach. Only unambiguous, labeled sections prefill. Replacing an existing plan resets its measurements after confirmation.
 
 In Outreach expand Experiment to record status, baseline, target and observed values in the same units. A lower target means a decrease is desirable. The tracker shows absolute change, not statistical significance. Measurements are manual and stored in this browser. The tracker keeps the original test and metric separate from later edits to the proposal notes.
+
+### Portfolio release
+
+Search by name or domain across YC OSS and public listings from [Antler](https://www.antler.co/portfolio), [a16z](https://a16z.com/portfolio/) and [Techstars](https://www.techstars.com/portfolio). Only YC has season-based batches. Antler uses its directory year, a16z the initial investment year and Techstars the displayed year. Coverage is partial, especially for Techstars featured entries. Multiple listings of the same company have separate notes and bookmarks.
+
+The Worker serves fixed public sources via /api/portfolio/antler, /api/portfolio/a16z and /api/portfolio/techstars. Normalized listings are cached up to six hours. Page layout changes or access restrictions can cause missing results. For the combined app run npm run build and Wrangler dev. Vite alone does not run Worker endpoints.
+
+Founder lookup uses YC company pages for YC listings and company homepages otherwise. Review names and roles manually. Funding, user counts and LinkedIn metrics are optional dated observations you supply. Select evidence to bring it into the GTM form. Review before generating. The app does not scrape restricted LinkedIn data.

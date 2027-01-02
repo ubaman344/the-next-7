@@ -2,7 +2,7 @@ import { useState } from "react";
 import { PrintReport } from "./PrintReport";
 import { profile, type Company } from "./yc";
 
-const titles:Record<string,string>={messages:"Outreach drafts",team:"YC founder lookup",brief:"Market brief",site:"Website audit",founder:"Founder brief",competitors:"Competitor comparison",gtm:"Growth opportunities",proposal:"Proposal"};
+const titles:Record<string,string>={messages:"Outreach drafts",team:"Founder lookup",brief:"Market brief",site:"Website audit",founder:"Founder brief",competitors:"Competitor comparison",gtm:"Growth opportunities",proposal:"Proposal"};
 export function ResearchPack({row,reports,history}:{row:Company;reports:Record<string,string>;history:Record<string,{date:string;references?:string[]}>}) {
   const [chosen,setChosen]=useState<string[]>([]);
   const available=Object.keys(titles).filter(k=>reports[k]?.trim());

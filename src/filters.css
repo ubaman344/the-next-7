@@ -101,3 +101,5 @@
   .lookup { grid-column: 1 / -1; grid-row: 1; }
 }
 .startup-filters .feed select { width: auto; margin-left: auto; min-height: 2.5rem; padding-block: .25rem; }
+.portfolio-info {margin:1rem 0; color:var(--metadata);}
+.portfolio-info a {display:inline-block; margin:.35rem 1rem .35rem 0; color:var(--action);}
