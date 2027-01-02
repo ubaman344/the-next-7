@@ -50,3 +50,12 @@
 .hiring-signal {display:inline-block; background:var(--toolbar); color:var(--heading); padding:.2rem .5rem; border-radius:.45rem;}
 .range-editor input[name=company] {width:min(100%,32rem); min-width:0;}
 .hero .company-search-link {display:inline-block; margin:.7rem .5rem 0; color:white; font-size:.9rem;}
+.facts {margin:1rem 0; padding:.9rem; background:var(--canvas); border:1px solid var(--line); border-radius:var(--radius); min-width:0;}
+.facts summary {color:var(--action); cursor:pointer; font-weight:650;}
+.facts p {margin-top:.8rem;}
+.facts-scroll {overflow-x:auto; margin:1rem 0;}
+.facts table {width:100%; min-width:54rem; border-collapse:collapse; text-align:left; font-size:.94rem;}
+.facts th,.facts td {padding:.6rem; border-bottom:1px solid var(--line); vertical-align:top;}
+.facts th {background:var(--toolbar); color:var(--heading);}
+.facts th:first-child {position:sticky; left:0; min-width:8rem;}
+.facts th a {margin:0;}

@@ -142,3 +142,9 @@ Check individual leads or select all visible. Filter changes clear selections. S
 Try YC W26, YC 2026 Winter, YC W26 company 7 or YC W26 companies 2 through 8. Batch-only searches show the first five in directory order. Range links carry the batch and positions only. The underlying order may change.
 
 Save selected adds up to five companies to local bookmarks. Export shortlist CSV includes directory facts and links only. Hiring listed reflects the directory signal. Research founders opens the lookup form without making an AI request.
+
+### Company search and comparison
+
+Use a company name, website domain or YC profile URL on Home. The company page searches YC OSS across batches, ranking exact matches before prefixes and partial matches. Only enter public search terms because they appear in the address bar.
+
+For a batch search select two to five companies and expand Compare directory facts. The table, hiring totals, shared tags, missing details and print view use directory data without Gemini. Shared tags do not prove competition.

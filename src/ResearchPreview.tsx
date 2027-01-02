@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { quote, mergeSaved } from "./records";
+import { Comparison } from "./Comparison";
 import { Profile } from "./Profile";
 import { BatchReport } from "./BatchReport";
 import { selectRange } from "./request";
@@ -44,6 +45,7 @@ function Shortlist({selected,start,end}:{selected:Company[];start:number;end:num
         <button type="button" disabled={!picks.length} onClick={download}>Export shortlist CSV</button>
         <small role="status">{notice}</small>
       </div>}
+      {picks.length>1 && <Comparison rows={picks}/>}
       {selected.length > 0 && <ol start={start}>
         {selected.map(row => (
           <li key={row.id}>

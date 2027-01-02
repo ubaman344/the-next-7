@@ -27,7 +27,7 @@ export function CompanySearch({hash}:{hash:string}){
     </div>
     {!term?<p>Enter a company to begin.</p>:feed.loading?<p role="status">Searching YC batches…</p>:
       feed.failed?<button onClick={feed.retry}>Directory unavailable · Retry</button>:
-      <><p role="status">{matches.length} matches across YC batches · YC OSS</p>
+      <><p role="status">{matches.length} {matches.length===1?"match":"matches"} across YC batches · YC OSS</p>
         {matches.length?<Listings rows={matches}/>:<p>Try a shorter name or another domain.</p>}</>}
   </section>;
 }
