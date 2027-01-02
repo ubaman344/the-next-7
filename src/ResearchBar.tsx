@@ -1,4 +1,5 @@
 import { parseRequest, researchHash } from "./request";
+import { lookupTerm } from "./lookup";
 import { useState } from "react";
 import "./research.css";
 
@@ -13,7 +14,11 @@ export function ResearchBar() {
       onSubmit={(event) => {
         event.preventDefault();
         const prompt = new FormData(event.currentTarget).get("prompt");
-        const parsed = parseRequest(String(prompt)); if(parsed) location.hash=researchHash(parsed); else setRequest(null);
+        const parsed=parseRequest(String(prompt));
+        const term=lookupTerm(String(prompt));
+        if(parsed)location.hash=researchHash(parsed);
+        else if(term)location.hash="company/"+encodeURIComponent(term);
+        else setRequest(null);
       }}>
       <div className="research-bar">
         <svg className="sparkle" viewBox="0 0 36 36" fill="none" aria-hidden="true">
@@ -35,6 +40,7 @@ export function ResearchBar() {
           </svg>
         </button>
       </div>
+      <a className="company-search-link" href="#company/">Find by company name, domain or YC profile →</a>
       <p role="status">{request === null && "Try “Research the first 5 startups from YC Winter 2026” or “YC W26, companies 2–4”. Enter just a batch for the first five, or use “YC W26 company 7”."}</p>
     </form>
   );

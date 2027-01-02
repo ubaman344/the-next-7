@@ -48,3 +48,5 @@
 .range-editor input {width:5.8rem;}
 .founder-shortcut {display:block; margin-top:.55rem; font-size:.9rem;}
 .hiring-signal {display:inline-block; background:var(--toolbar); color:var(--heading); padding:.2rem .5rem; border-radius:.45rem;}
+.range-editor input[name=company] {width:min(100%,32rem); min-width:0;}
+.hero .company-search-link {display:inline-block; margin:.7rem .5rem 0; color:white; font-size:.9rem;}
