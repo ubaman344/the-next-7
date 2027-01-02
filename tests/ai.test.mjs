@@ -91,3 +91,19 @@ test("outreach sends the reviewed proposal without private notes",async()=>{
   });
   assert.equal(result.status,200);
 });
+test("comparison excludes hiring data and accepts only predefined growth focuses",async()=>{
+  for(const evidence of ["Activation","PRIVATE"]){
+    const req=new Request("https://example.org",{method:"POST",body:JSON.stringify({
+      task:"compare",company:{name:"Demo"},selection:[{name:"Demo",hiring:true}],evidence
+    })});
+    const result=await analyze(req,env,async(_,init)=>{
+      const body=JSON.parse(init.body);
+      const [item]=JSON.parse(body.contents[0].parts[0].text);
+      assert.ok(!("hiring" in item));
+      assert.ok(!init.body.includes("PRIVATE"));
+      assert.ok(init.body.includes("Growth focus: "+(evidence==="Activation"?evidence:"General GTM")));
+      return Response.json({candidates:[{content:{parts:[{text:"example"}]}}]});
+    });
+    assert.equal(result.status,200);
+  }
+});

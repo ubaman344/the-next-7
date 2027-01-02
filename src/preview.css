@@ -59,3 +59,4 @@
 .facts th {background:var(--toolbar); color:var(--heading);}
 .facts th:first-child {position:sticky; left:0; min-width:8rem;}
 .facts th a {margin:0;}
+.compare-focus {display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin:.75rem 0;}
